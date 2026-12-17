@@ -35,12 +35,13 @@
         const match = student.photo.match(/[-\w]{25,}/);
         if (match) fileId = match[0];
       }
-
-      const primaryPhoto = fileId ? `https://lh3.googleusercontent.com/d/${fileId}` : "https://via.placeholder.com/120?text=No+Photo";
+      const primaryPhoto = fileId ? `https://lh3.googleusercontent.com/d/${fileId}=w1000` : "https://via.placeholder.com/120?text=No+Photo";
       const backupPhoto = fileId ? `https://drive.google.com/thumbnail?id=${fileId}&sz=w1000` : "https://via.placeholder.com/120?text=No+Photo";
 
       container.innerHTML = `
-        <img src="${primaryPhoto}" class="rounded-circle border border-3 border-primary mb-3"
+        <img src="${primaryPhoto}" 
+             referrerpolicy="no-referrer"
+             class="rounded-circle border border-3 border-primary mb-3"
              style="width:120px; height:120px; object-fit:cover; background:#e9ecef;"
              onerror="if(this.dataset.tried!=='1'){this.dataset.tried='1';this.src='${backupPhoto}';}else{this.src='https://via.placeholder.com/120?text=No+Photo';}">
         <h4 class="fw-bold mb-1">${student.name}</h4>
