@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KMTWWFB Student Verification</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs/qrcode.min.js"></script>
+</head>
+<body class="bg-light d-flex align-items-center justify-content-center min-vh-100 p-3">
+
+<div class="card shadow border-0" style="max-width: 400px; width: 100%; border-radius: 15px; overflow: hidden;">
+  <div class="card-header bg-primary text-white text-center py-3">
+    <h5 class="mb-0 fw-bold">KMTWWFB</h5>
+    <small>Laptop Distribution 2024–25</small>
+  </div>
+  <div class="card-body text-center p-4" id="cardContent">
+    Loading...
+  </div>
+</div>
+
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const rawData = params.get('data');
+  const container = document.getElementById('cardContent');
+
+  if (!rawData) {
+    container.innerHTML = `<p class="text-danger">Invalid QR Code.</p>`;
+  } else {
+    try {
+      const student = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(rawData)))));
+
+      // Fixed Google Drive direct image URL
+      let photoUrl = "https://via.placeholder.com/120?text=No+Photo";
+      if (student.photo) {
+        const match = student.photo.match(/[-\w]{25,}/);
+        if (match) {
+          photoUrl = `https://drive.google.com/thumbnail?id=${match[0]}&sz=w1000`;
+        }
+      }
+
+      container.innerHTML = `
+        <img src="${photoUrl}" class="rounded-circle border border-3 border-primary mb-3"
+             style="width:120px; height:120px; object-fit:cover; background:#e9ecef;"
+             onerror="this.src='https://via.placeholder.com/120?text=No+Photo'">
+        <h4 class="fw-bold mb-1">${student.name}</h4>
+        <span class="badge bg-success mb-3">Verified Beneficiary</span>
+
+        <ul class="list-group list-group-flush text-start small mb-3">
+          <li class="list-group-item"><strong>Employee Code:</strong> ${student.empCode}</li>
+          <li class="list-group-item"><strong>Course:</strong> ${student.course}</li>
+          <li class="list-group-item"><strong>Institution:</strong> ${student.institution}</li>
+          <li class="list-group-item"><strong>Father's Name:</strong> ${student.father}</li>
+          <li class="list-group-item"><strong>Mother's Name:</strong> ${student.mother}</li>
+        </ul>
+
+        <div class="border-top pt-3">
+          <small class="text-muted d-block mb-2">Verification QR Code</small>
+          <div id="viewQr" class="d-flex justify-content-center"></div>
+        </div>
+      `;
+
+      new QRCode(document.getElementById('viewQr'), {
+        text: window.location.href,
+        width: 140,
+        height: 140
+      });
+
+    } catch (e) {
+      container.innerHTML = `<p class="text-danger">Error reading student details.</p>`;
+    }
+  }
+</script>
+</body>
+</html>
