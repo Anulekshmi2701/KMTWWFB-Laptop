@@ -5,49 +5,286 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>KMTWWFB - QR Code Generator</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs/qrcode.min.js"></script>
+
+  <style>
+    :root {
+      --g-blue: #1a73e8;
+      --g-blue-dark: #1557b0;
+      --g-green: #188038;
+      --g-yellow: #fbbc04;
+      --g-red: #ea4335;
+    }
+
+    * { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+    body {
+      min-height: 100vh;
+      background: #f0f4fa;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Moving Animated Background Blobs */
+    .bg-blobs {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(70px);
+      opacity: 0.45;
+      animation: floatBlob 14s ease-in-out infinite alternate;
+    }
+    .blob-1 { width: 380px; height: 380px; background: #4285f4; top: -100px; left: -80px; }
+    .blob-2 { width: 320px; height: 320px; background: #34a853; bottom: -80px; right: -60px; animation-delay: -4s; }
+    .blob-3 { width: 240px; height: 240px; background: #fbbc04; top: 40%; right: 20%; animation-delay: -8s; opacity: 0.25; }
+
+    @keyframes floatBlob {
+      0%   { transform: translate(0, 0) scale(1); }
+      50%  { transform: translate(40px, 30px) scale(1.1); }
+      100% { transform: translate(-25px, 50px) scale(0.95); }
+    }
+
+    /* Main Glass Card */
+    .main-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      border-radius: 24px;
+      box-shadow: 0 20px 50px rgba(26, 115, 232, 0.12);
+      overflow: hidden;
+      animation: slideUp 0.6s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(25px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Hero Header with Google Gradient & Vector Illustration */
+    .hero-header {
+      background: linear-gradient(135deg, #1a73e8 0%, #0d47a1 60%, #188038 100%);
+      color: #fff;
+      padding: 28px 32px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-header::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 80% 20%, rgba(255,255,255,0.18), transparent 50%);
+      pointer-events: none;
+    }
+
+    .float-svg {
+      animation: floatY 3.8s ease-in-out infinite;
+    }
+    @keyframes floatY {
+      0%, 100% { transform: translateY(0px); }
+      50%      { transform: translateY(-10px); }
+    }
+
+    /* Google Color Accent Bar */
+    .google-bar {
+      height: 4px;
+      background: linear-gradient(90deg, #4285f4 0%, #4285f4 25%, #ea4335 25%, #ea4335 50%, #fbbc04 50%, #fbbc04 75%, #34a853 75%, #34a853 100%);
+    }
+
+    /* Tabs */
+    .nav-pills-modern {
+      background: #eef2f8;
+      padding: 6px;
+      border-radius: 14px;
+      display: inline-flex;
+      gap: 6px;
+    }
+    .nav-pills-modern .nav-link {
+      border-radius: 10px;
+      color: #495057;
+      font-weight: 600;
+      border: none;
+      padding: 10px 20px;
+      transition: all 0.25s ease;
+    }
+    .nav-pills-modern .nav-link.active {
+      background: #fff;
+      color: var(--g-blue);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Table Styling */
+    .table-modern {
+      border-collapse: separate;
+      border-spacing: 0 8px;
+    }
+    .table-modern thead th {
+      border: none;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #5f6368;
+      padding: 10px 16px;
+    }
+    .table-modern tbody tr {
+      background: #ffffff;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      border-radius: 12px;
+    }
+    .table-modern tbody tr:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(26, 115, 232, 0.12);
+    }
+    .table-modern tbody td {
+      border: none;
+      padding: 14px 16px;
+      vertical-align: middle;
+    }
+    .table-modern tbody td:first-child { border-radius: 12px 0 0 12px; }
+    .table-modern tbody td:last-child  { border-radius: 0 12px 12px 0; }
+
+    .btn-refresh {
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.35);
+      backdrop-filter: blur(6px);
+      transition: all 0.2s ease;
+    }
+    .btn-refresh:hover {
+      background: #fff;
+      color: var(--g-blue);
+    }
+
+    .btn-qr-action {
+      background: linear-gradient(135deg, #1a73e8, #4285f4);
+      border: none;
+      color: #fff;
+      border-radius: 10px;
+      padding: 7px 14px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn-qr-action:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px rgba(26, 115, 232, 0.35);
+      color: #fff;
+    }
+
+    /* QR Box with Scanner Animation */
+    .qr-wrapper {
+      position: relative;
+      display: inline-block;
+      padding: 14px;
+      background: #fff;
+      border-radius: 18px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      border: 2px solid #e8f0fe;
+    }
+    .qr-scan-line {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, #1a73e8, #34a853, transparent);
+      border-radius: 4px;
+      animation: scanMove 2.2s ease-in-out infinite;
+    }
+    @keyframes scanMove {
+      0%   { top: 14px; opacity: 0.2; }
+      50%  { top: calc(100% - 17px); opacity: 1; }
+      100% { top: 14px; opacity: 0.2; }
+    }
+
+    .modal-content {
+      border: none;
+      border-radius: 24px;
+      overflow: hidden;
+    }
+  </style>
 </head>
-<body class="bg-light">
+<body>
 
-<div class="container py-4">
-  <div class="card shadow-sm">
-    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
-      <div>
-        <h4 class="mb-0">KMTWWFB – Laptop Distribution 2024–25</h4>
-        <small>Live Google Sheet Data & Status Sync</small>
+<div class="bg-blobs">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+</div>
+
+<div class="container py-4 py-md-5">
+  <div class="main-card">
+    <div class="hero-header">
+      <div class="row align-items-center g-3 position-relative" style="z-index: 1;">
+        <div class="col-md-8">
+          <div class="d-inline-flex align-items-center gap-2 bg-white bg-opacity-25 px-3 py-1 rounded-pill mb-2 small fw-semibold">
+            <i class="bi bi-patch-check-fill"></i> KMTWWFB Official Portal
+          </div>
+          <h3 class="fw-bold mb-1">Laptop Distribution 2024–25</h3>
+          <p class="mb-0 text-white-50 small">Live Google Sheet Data &bull; Instant QR Verification &amp; Status Sync</p>
+          <div class="mt-3 d-flex flex-wrap gap-2">
+            <button class="btn btn-refresh btn-sm rounded-pill px-3 fw-semibold" onclick="loadSheetData()">
+              <i class="bi bi-arrow-clockwise me-1"></i> Refresh Data
+            </button>
+            <span id="status" class="badge bg-white bg-opacity-25 text-white d-inline-flex align-items-center px-3 rounded-pill fw-normal">
+              Loading students...
+            </span>
+          </div>
+        </div>
+        <!-- Animated Vector Laptop Illustration -->
+        <div class="col-md-4 text-center text-md-end d-none d-md-block">
+          <svg class="float-svg" width="160" height="120" viewBox="0 0 200 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="30" y="20" width="140" height="90" rx="12" fill="white" fill-opacity="0.95"/>
+            <rect x="42" y="32" width="116" height="66" rx="6" fill="#E8F0FE"/>
+            <circle cx="100" cy="60" r="14" fill="#1A73E8"/>
+            <path d="M94 60L98 64L106 56" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="65" y="80" width="70" height="6" rx="3" fill="#34A853"/>
+            <path d="M12 114H188L178 128C176 131 173 132 170 132H30C27 132 24 131 22 128L12 114Z" fill="#FBBC04"/>
+            <rect x="82" y="114" width="36" height="5" rx="2.5" fill="white" fill-opacity="0.7"/>
+          </svg>
+        </div>
       </div>
-      <button class="btn btn-light btn-sm" onclick="loadSheetData()">Refresh</button>
     </div>
+    <div class="google-bar"></div>
 
-    <div class="card-body">
-      <div id="status" class="text-muted small mb-3">Loading students from Google Sheet...</div>
-
-      <ul class="nav nav-tabs mb-3" id="statusTabs" role="tablist">
-        <li class="nav-item" role="presentation">
-          <button class="nav-link active fw-bold" id="pending-tab" data-bs-toggle="tab" data-bs-target="#pendingPane" type="button">
-            Not Sent <span class="badge bg-warning text-dark ms-1" id="pendingCount">0</span>
-          </button>
-        </li>
-        <li class="nav-item" role="presentation">
-          <button class="nav-link fw-bold" id="sent-tab" data-bs-toggle="tab" data-bs-target="#sentPane" type="button">
-            Sended <span class="badge bg-success ms-1" id="sentCount">0</span>
-          </button>
-        </li>
-      </ul>
+    <div class="p-3 p-md-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <ul class="nav nav-pills-modern" id="statusTabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="pending-tab" data-bs-toggle="tab" data-bs-target="#pendingPane" type="button">
+              <i class="bi bi-clock-history me-1 text-warning"></i> Not Sent
+              <span class="badge rounded-pill bg-warning text-dark ms-1" id="pendingCount">0</span>
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="sent-tab" data-bs-toggle="tab" data-bs-target="#sentPane" type="button">
+              <i class="bi bi-check-circle-fill me-1 text-success"></i> Sended
+              <span class="badge rounded-pill bg-success ms-1" id="sentCount">0</span>
+            </button>
+          </li>
+        </ul>
+      </div>
 
       <div class="tab-content">
         <div class="tab-pane fade show active" id="pendingPane">
           <div class="table-responsive">
-            <table class="table table-hover align-middle">
-              <thead class="table-dark">
+            <table class="table table-modern mb-0">
+              <thead>
                 <tr>
                   <th>Emp Code</th>
                   <th>Student Name</th>
                   <th>Course</th>
                   <th>Institution</th>
                   <th>Status</th>
-                  <th>Action</th>
+                  <th class="text-end">Action</th>
                 </tr>
               </thead>
               <tbody id="pendingTableBody"></tbody>
@@ -57,15 +294,15 @@
 
         <div class="tab-pane fade" id="sentPane">
           <div class="table-responsive">
-            <table class="table table-hover align-middle">
-              <thead class="table-success">
+            <table class="table table-modern mb-0">
+              <thead>
                 <tr>
                   <th>Emp Code</th>
                   <th>Student Name</th>
                   <th>Course</th>
                   <th>Institution</th>
                   <th>Status</th>
-                  <th>Action</th>
+                  <th class="text-end">Action</th>
                 </tr>
               </thead>
               <tbody id="sentTableBody"></tbody>
@@ -80,21 +317,31 @@
 <!-- QR Code Modal -->
 <div class="modal fade" id="qrModal" tabindex="-1">
   <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content text-center">
-      <div class="modal-header bg-primary text-white">
-        <h5 class="modal-title" id="modalStudentName">Student QR Code</h5>
+    <div class="modal-content text-center shadow-lg">
+      <div class="modal-header border-0 text-white" style="background: linear-gradient(135deg, #1a73e8, #0d47a1);">
+        <h5 class="modal-title fw-bold" id="modalStudentName">Student QR Code</h5>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
       </div>
-      <div class="modal-body">
-        <div id="qrcode" class="d-flex justify-content-center my-3"></div>
-        <p class="small text-muted" id="modalEmpCode"></p>
+      <div class="google-bar"></div>
+      <div class="modal-body p-4">
+        <div class="qr-wrapper my-2">
+          <div class="qr-scan-line"></div>
+          <div id="qrcode"></div>
+        </div>
+        <p class="small text-muted mt-2 mb-3 fw-semibold" id="modalEmpCode"></p>
         <div class="d-grid gap-2">
-          <button class="btn btn-success" onclick="downloadQR()">Download QR Image</button>
-          <a id="whatsappBtn" href="#" target="_blank" class="btn btn-outline-success" onclick="updateSheetStatus(currentEmpCode, 'Sended')">
-            Send via WhatsApp (Mark Sended in Sheet)
+          <button class="btn btn-success rounded-pill fw-semibold" onclick="downloadQR()">
+            <i class="bi bi-download me-1"></i> Download QR Image
+          </button>
+          <a id="whatsappBtn" href="#" target="_blank" class="btn btn-outline-success rounded-pill fw-semibold" onclick="updateSheetStatus(currentEmpCode, 'Sended')">
+            <i class="bi bi-whatsapp me-1"></i> Send via WhatsApp (Mark Sended)
           </a>
-          <a id="previewBtn" href="#" target="_blank" class="btn btn-outline-primary">Preview Student Card</a>
-          <button class="btn btn-secondary btn-sm" id="toggleSentBtn" onclick="toggleSentStatus()">Mark as Sended</button>
+          <a id="previewBtn" href="#" target="_blank" class="btn btn-outline-primary rounded-pill fw-semibold">
+            <i class="bi bi-box-arrow-up-right me-1"></i> Preview Student Card
+          </a>
+          <button class="btn btn-light btn-sm rounded-pill text-secondary mt-1" id="toggleSentBtn" onclick="toggleSentStatus()">
+            Mark as Sended
+          </button>
         </div>
       </div>
     </div>
@@ -104,8 +351,6 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
   const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQHKK28LBh7x0Sw8oRSUDt7LP7fTFGPxZfkI92KJq2V5uYFqZsamdgpXfFQfV9Z7x7p7BbttPsbQtMP/pub?gid=1360424538&single=true&output=csv";
-  
-  // Ningalude Apps Script Web App URL ivide paste cheyyuka
   const STATUS_API_URL = "https://script.google.com/macros/s/AKfycbxf3w2Pnaib5pjVZhxZ5m6n5oPfogn_YMbGrJGAAh1AV4cE48gxJMLASFsQEdzBT4TV/exec";
 
   let studentsData = [];
@@ -127,7 +372,7 @@
         });
         studentsData = parsed.data;
         renderTables();
-        document.getElementById('status').innerText = `${studentsData.length} students loaded.`;
+        document.getElementById('status').innerText = `${studentsData.length} students loaded`;
       })
       .catch(err => {
         document.getElementById('status').innerText = "Error: " + err.message;
@@ -164,19 +409,19 @@
       const empCode = getVal(row, "Employee Code");
       const sent = isStudentSent(row);
       const statusBadge = sent
-        ? `<span class="badge bg-success">Sended</span>`
-        : `<span class="badge bg-warning text-dark">Not Sent</span>`;
+        ? `<span class="badge rounded-pill bg-success bg-opacity-10 text-success px-3 py-2"><i class="bi bi-check-circle-fill me-1"></i>Sended</span>`
+        : `<span class="badge rounded-pill bg-warning bg-opacity-25 text-dark px-3 py-2"><i class="bi bi-hourglass-split me-1"></i>Not Sent</span>`;
 
       const trHtml = `
         <tr>
-          <td><span class="badge bg-secondary">${empCode}</span></td>
-          <td class="fw-bold">${name}</td>
-          <td>${course}</td>
-          <td>${inst}</td>
+          <td><span class="badge bg-primary bg-opacity-10 text-primary fw-semibold px-2 py-1">${empCode}</span></td>
+          <td class="fw-bold text-dark">${name}</td>
+          <td class="text-secondary">${course}</td>
+          <td class="text-secondary">${inst}</td>
           <td>${statusBadge}</td>
-          <td>
-            <button class="btn btn-sm btn-primary" onclick="generateQR(${index})">
-              ${sent ? 'View / Resend QR' : 'Generate QR'}
+          <td class="text-end">
+            <button class="btn-qr-action" onclick="generateQR(${index})">
+              <i class="bi bi-qr-code me-1"></i> ${sent ? 'View / Resend' : 'Generate QR'}
             </button>
           </td>
         </tr>
@@ -218,7 +463,7 @@
 
     const qrContainer = document.getElementById('qrcode');
     qrContainer.innerHTML = "";
-    new QRCode(qrContainer, { text: viewUrl, width: 220, height: 220 });
+    new QRCode(qrContainer, { text: viewUrl, width: 200, height: 200 });
 
     const msg = encodeURIComponent(
       `KMTWWFB Laptop Distribution 2024-25\n` +
@@ -239,7 +484,6 @@
   function updateSheetStatus(empCode, newStatus) {
     if (!empCode) return;
 
-    // UI udane update cheyyunnu
     const row = studentsData.find(r => getVal(r, "Employee Code").toLowerCase() === empCode.toLowerCase());
     if (row) {
       row["QR Status"] = newStatus;
@@ -247,15 +491,14 @@
       document.getElementById('toggleSentBtn').innerText = (newStatus === "Sended") ? "Mark as Not Sent" : "Mark as Sended";
     }
 
-    // Google Sheet-ilekku sync cheyyunnu
     if (STATUS_API_URL && STATUS_API_URL.startsWith("https://")) {
       const url = `${STATUS_API_URL}?empCode=${encodeURIComponent(empCode)}&status=${encodeURIComponent(newStatus)}`;
       fetch(url, { mode: "no-cors" })
         .then(() => {
-          document.getElementById('status').innerText = `${empCode} status updated to "${newStatus}" in Google Sheet.`;
+          document.getElementById('status').innerText = `${empCode} → "${newStatus}" synced`;
         })
         .catch(() => {
-          document.getElementById('status').innerText = "Sheet update failed. Check Apps Script URL.";
+          document.getElementById('status').innerText = "Sheet update failed";
         });
     }
   }
