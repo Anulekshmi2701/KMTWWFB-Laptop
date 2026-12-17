@@ -290,19 +290,20 @@
     return `${baseUrl}view.html?id=${encodeURIComponent(empCode)}`;
   }
 
-  function buildWhatsAppLink(row) {
-    const name = getVal(row, "Student Name");
-    const empCode = getVal(row, "Employee Code");
-    const phone = formatWhatsAppNumber(getVal(row, "WhatsApp") || getVal(row, "Phone") || getVal(row, "Mobile"));
-    const shortUrl = getShortUrl(empCode);
-    const msg = encodeURIComponent(
-      `KMTWWFB Laptop Distribution 2024-25\n` +
-      `Student: ${name}\n` +
-      `Emp Code: ${empCode}\n\n` +
-      `Open your QR Pass:\n${shortUrl}`
-    );
-    return phone ? `https://wa.me/${phone}?text=${msg}` : `https://wa.me/?text=${msg}`;
-  }
+  const FIXED_WHATSAPP_NUMBER = "919074560023";
+
+function buildWhatsAppLink(row) {
+  const name = getVal(row, "Student Name");
+  const empCode = getVal(row, "Employee Code");
+  const shortUrl = getShortUrl(empCode);
+  const msg = encodeURIComponent(
+    `KMTWWFB Laptop Distribution 2024-25\n` +
+    `Student: ${name}\n` +
+    `Emp Code: ${empCode}\n\n` +
+    `Open your QR Pass:\n${shortUrl}`
+  );
+  return `https://wa.me/${FIXED_WHATSAPP_NUMBER}?text=${msg}`;
+}
 
   function isStudentSent(row) {
     const status = getVal(row, "QR Status").toLowerCase();
