@@ -242,6 +242,7 @@
 <script>
   const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQHKK28LBh7x0Sw8oRSUDt7LP7fTFGPxZfkI92KJq2V5uYFqZsamdgpXfFQfV9Z7x7p7BbttPsbQtMP/pub?gid=1360424538&single=true&output=csv";
   const STATUS_API_URL = "https://script.google.com/macros/s/AKfycbxf3w2Pnaib5pjVZhxZ5m6n5oPfogn_YMbGrJGAAh1AV4cE48gxJMLASFsQEdzBT4TV/exec";
+  const FIXED_WHATSAPP_NUMBER = "919074560023";
 
   let studentsData = [];
   let selectedIndices = new Set();
@@ -277,33 +278,23 @@
     return "";
   }
 
-  // Indian WhatsApp number formatting (10 digits -> 91XXXXXXXXXX)
-  function formatWhatsAppNumber(num) {
-    const digits = (num || "").replace(/\D/g, "");
-    if (digits.length === 10) return "91" + digits;
-    if (digits.length === 12 && digits.startsWith("91")) return digits;
-    return digits;
-  }
-
   function getShortUrl(empCode) {
     const baseUrl = window.location.href.substring(0, window.location.href.lastIndexOf('/') + 1);
     return `${baseUrl}view.html?id=${encodeURIComponent(empCode)}`;
   }
 
-  const FIXED_WHATSAPP_NUMBER = "919074560023";
-
-function buildWhatsAppLink(row) {
-  const name = getVal(row, "Student Name");
-  const empCode = getVal(row, "Employee Code");
-  const shortUrl = getShortUrl(empCode);
-  const msg = encodeURIComponent(
-    `KMTWWFB Laptop Distribution 2024-25\n` +
-    `Student: ${name}\n` +
-    `Emp Code: ${empCode}\n\n` +
-    `Open your QR Pass:\n${shortUrl}`
-  );
-  return `https://wa.me/${FIXED_WHATSAPP_NUMBER}?text=${msg}`;
-}
+  function buildWhatsAppLink(row) {
+    const name = getVal(row, "Student Name");
+    const empCode = getVal(row, "Employee Code");
+    const shortUrl = getShortUrl(empCode);
+    const msg = encodeURIComponent(
+      `KMTWWFB Laptop Distribution 2024-25\n` +
+      `Student: ${name}\n` +
+      `Emp Code: ${empCode}\n\n` +
+      `Open your QR Pass:\n${shortUrl}`
+    );
+    return `https://wa.me/${FIXED_WHATSAPP_NUMBER}?text=${msg}`;
+  }
 
   function isStudentSent(row) {
     const status = getVal(row, "QR Status").toLowerCase();
@@ -322,7 +313,14 @@ function buildWhatsAppLink(row) {
     studentsData.forEach((row, index) => {
       const name = getVal(row, "Student Name");
       const empCode = getVal(row, "Employee Code");
-      const whatsapp = getVal(row, "WhatsApp") || getVal(row, "Phone") || "-";
+      const whatsapp =
+        getVal(row, "WhatsApp") ||
+        getVal(row, "Whats App") ||
+        getVal(row, "Mobile") ||
+        getVal(row, "Phone") ||
+        getVal(row, "Contact") ||
+        getVal(row, "Number") ||
+        "-";
       const district = getVal(row, "District") || "-";
       const sent = isStudentSent(row);
       const checked = selectedIndices.has(index) ? "checked" : "";
@@ -334,7 +332,7 @@ function buildWhatsAppLink(row) {
       const trHtml = `
         <tr>
           <td>
-            <input type="checkbox" class="form-check-input row-check-${sent ? 'sent' : 'pending'}" 
+            <input type="checkbox" class="form-check-input row-check-${sent ? 'sent' : 'pending'}"
                    data-index="${index}" ${checked} onchange="toggleRowSelection(${index}, this.checked)">
           </td>
           <td><span class="badge bg-info bg-opacity-10 text-dark fw-semibold">${empCode}</span></td>
@@ -387,7 +385,6 @@ function buildWhatsAppLink(row) {
     document.getElementById('sendSelectedBtn').disabled = count === 0;
   }
 
-  // Send Selected Students sequentially to their own WhatsApp numbers
   function sendSelectedWhatsApp() {
     const indices = Array.from(selectedIndices);
     if (indices.length === 0) return;
