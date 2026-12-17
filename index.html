@@ -15,7 +15,7 @@
     <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
       <div>
         <h4 class="mb-0">KMTWWFB – Laptop Distribution 2024–25</h4>
-        <small>Live Google Sheet Data</small>
+        <small>Live Google Sheet Data & Status Sync</small>
       </div>
       <button class="btn btn-light btn-sm" onclick="loadSheetData()">Refresh</button>
     </div>
@@ -23,22 +23,20 @@
     <div class="card-body">
       <div id="status" class="text-muted small mb-3">Loading students from Google Sheet...</div>
 
-      <!-- Tabs: Pending & Sent -->
       <ul class="nav nav-tabs mb-3" id="statusTabs" role="tablist">
         <li class="nav-item" role="presentation">
           <button class="nav-link active fw-bold" id="pending-tab" data-bs-toggle="tab" data-bs-target="#pendingPane" type="button">
-            Pending <span class="badge bg-warning text-dark ms-1" id="pendingCount">0</span>
+            Not Sent <span class="badge bg-warning text-dark ms-1" id="pendingCount">0</span>
           </button>
         </li>
         <li class="nav-item" role="presentation">
           <button class="nav-link fw-bold" id="sent-tab" data-bs-toggle="tab" data-bs-target="#sentPane" type="button">
-            Sent <span class="badge bg-success ms-1" id="sentCount">0</span>
+            Sended <span class="badge bg-success ms-1" id="sentCount">0</span>
           </button>
         </li>
       </ul>
 
       <div class="tab-content">
-        <!-- Pending List -->
         <div class="tab-pane fade show active" id="pendingPane">
           <div class="table-responsive">
             <table class="table table-hover align-middle">
@@ -48,6 +46,7 @@
                   <th>Student Name</th>
                   <th>Course</th>
                   <th>Institution</th>
+                  <th>Status</th>
                   <th>Action</th>
                 </tr>
               </thead>
@@ -56,7 +55,6 @@
           </div>
         </div>
 
-        <!-- Sent List -->
         <div class="tab-pane fade" id="sentPane">
           <div class="table-responsive">
             <table class="table table-hover align-middle">
@@ -66,6 +64,7 @@
                   <th>Student Name</th>
                   <th>Course</th>
                   <th>Institution</th>
+                  <th>Status</th>
                   <th>Action</th>
                 </tr>
               </thead>
@@ -91,11 +90,11 @@
         <p class="small text-muted" id="modalEmpCode"></p>
         <div class="d-grid gap-2">
           <button class="btn btn-success" onclick="downloadQR()">Download QR Image</button>
-          <a id="whatsappBtn" href="#" target="_blank" class="btn btn-outline-success" onclick="markCurrentAsSent()">
-            Send via WhatsApp (Move to Sent)
+          <a id="whatsappBtn" href="#" target="_blank" class="btn btn-outline-success" onclick="updateSheetStatus(currentEmpCode, 'Sended')">
+            Send via WhatsApp (Mark Sended in Sheet)
           </a>
           <a id="previewBtn" href="#" target="_blank" class="btn btn-outline-primary">Preview Student Card</a>
-          <button class="btn btn-secondary btn-sm" id="toggleSentBtn" onclick="toggleSentStatus()">Mark as Sent</button>
+          <button class="btn btn-secondary btn-sm" id="toggleSentBtn" onclick="toggleSentStatus()">Mark as Sended</button>
         </div>
       </div>
     </div>
@@ -105,30 +104,20 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
   const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQHKK28LBh7x0Sw8oRSUDt7LP7fTFGPxZfkI92KJq2V5uYFqZsamdgpXfFQfV9Z7x7p7BbttPsbQtMP/pub?gid=1360424538&single=true&output=csv";
+  
+  // Ningalude Apps Script Web App URL ivide paste cheyyuka
+  const STATUS_API_URL = "https://script.google.com/macros/s/AKfycbxf3w2Pnaib5pjVZhxZ5m6n5oPfogn_YMbGrJGAAh1AV4cE48gxJMLASFsQEdzBT4TV/exec";
 
   let studentsData = [];
   let currentEmpCode = "";
   const qrModal = new bootstrap.Modal(document.getElementById('qrModal'));
 
-  // Sent list localStorage-il ninnum edukkuka
-  function getSentList() {
-    try {
-      return JSON.parse(localStorage.getItem('kmtwwfb_sent_list') || "[]");
-    } catch {
-      return [];
-    }
-  }
-
-  function saveSentList(list) {
-    localStorage.setItem('kmtwwfb_sent_list', JSON.stringify(list));
-  }
-
   function loadSheetData() {
     document.getElementById('status').innerText = "Loading latest data...";
     fetch(SHEET_CSV_URL + "&t=" + new Date().getTime())
-      .then(response => {
-        if (!response.ok) throw new Error("Network response failed");
-        return response.text();
+      .then(res => {
+        if (!res.ok) throw new Error("Network response failed");
+        return res.text();
       })
       .then(csvText => {
         const parsed = Papa.parse(csvText, {
@@ -154,13 +143,17 @@
     return "";
   }
 
+  function isStudentSent(row) {
+    const status = getVal(row, "QR Status").toLowerCase();
+    return status === "sended" || status === "sent";
+  }
+
   function renderTables() {
     const pendingBody = document.getElementById('pendingTableBody');
     const sentBody = document.getElementById('sentTableBody');
     pendingBody.innerHTML = "";
     sentBody.innerHTML = "";
 
-    const sentList = getSentList();
     let pendingCount = 0;
     let sentCount = 0;
 
@@ -169,7 +162,10 @@
       const course = getVal(row, "Course");
       const inst = getVal(row, "Institution");
       const empCode = getVal(row, "Employee Code");
-      const isSent = sentList.includes(empCode);
+      const sent = isStudentSent(row);
+      const statusBadge = sent
+        ? `<span class="badge bg-success">Sended</span>`
+        : `<span class="badge bg-warning text-dark">Not Sent</span>`;
 
       const trHtml = `
         <tr>
@@ -177,15 +173,16 @@
           <td class="fw-bold">${name}</td>
           <td>${course}</td>
           <td>${inst}</td>
+          <td>${statusBadge}</td>
           <td>
             <button class="btn btn-sm btn-primary" onclick="generateQR(${index})">
-              ${isSent ? 'View / Resend QR' : 'Generate QR'}
+              ${sent ? 'View / Resend QR' : 'Generate QR'}
             </button>
           </td>
         </tr>
       `;
 
-      if (isSent) {
+      if (sent) {
         sentBody.innerHTML += trHtml;
         sentCount++;
       } else {
@@ -212,7 +209,6 @@
 
     currentEmpCode = studentInfo.empCode;
 
-    // Safe URL encoding
     const encodedData = encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(studentInfo)))));
     const baseUrl = window.location.href.substring(0, window.location.href.lastIndexOf('/') + 1);
     const viewUrl = `${baseUrl}view.html?data=${encodedData}`;
@@ -222,13 +218,8 @@
 
     const qrContainer = document.getElementById('qrcode');
     qrContainer.innerHTML = "";
-    new QRCode(qrContainer, {
-      text: viewUrl,
-      width: 220,
-      height: 220
-    });
+    new QRCode(qrContainer, { text: viewUrl, width: 220, height: 220 });
 
-    // Clean clickable link format for WhatsApp
     const msg = encodeURIComponent(
       `KMTWWFB Laptop Distribution 2024-25\n` +
       `Student: ${studentInfo.name}\n` +
@@ -239,37 +230,41 @@
     document.getElementById('whatsappBtn').href = `https://wa.me/?text=${msg}`;
     document.getElementById('previewBtn').href = viewUrl;
 
-    const sentList = getSentList();
-    document.getElementById('toggleSentBtn').innerText = sentList.includes(currentEmpCode)
-      ? "Move Back to Pending"
-      : "Mark as Sent";
+    const sent = isStudentSent(row);
+    document.getElementById('toggleSentBtn').innerText = sent ? "Mark as Not Sent" : "Mark as Sended";
 
     qrModal.show();
   }
 
-  function markCurrentAsSent() {
-    if (!currentEmpCode) return;
-    const sentList = getSentList();
-    if (!sentList.includes(currentEmpCode)) {
-      sentList.push(currentEmpCode);
-      saveSentList(sentList);
+  function updateSheetStatus(empCode, newStatus) {
+    if (!empCode) return;
+
+    // UI udane update cheyyunnu
+    const row = studentsData.find(r => getVal(r, "Employee Code").toLowerCase() === empCode.toLowerCase());
+    if (row) {
+      row["QR Status"] = newStatus;
       renderTables();
-      document.getElementById('toggleSentBtn').innerText = "Move Back to Pending";
+      document.getElementById('toggleSentBtn').innerText = (newStatus === "Sended") ? "Mark as Not Sent" : "Mark as Sended";
+    }
+
+    // Google Sheet-ilekku sync cheyyunnu
+    if (STATUS_API_URL && STATUS_API_URL.startsWith("https://")) {
+      const url = `${STATUS_API_URL}?empCode=${encodeURIComponent(empCode)}&status=${encodeURIComponent(newStatus)}`;
+      fetch(url, { mode: "no-cors" })
+        .then(() => {
+          document.getElementById('status').innerText = `${empCode} status updated to "${newStatus}" in Google Sheet.`;
+        })
+        .catch(() => {
+          document.getElementById('status').innerText = "Sheet update failed. Check Apps Script URL.";
+        });
     }
   }
 
   function toggleSentStatus() {
-    if (!currentEmpCode) return;
-    let sentList = getSentList();
-    if (sentList.includes(currentEmpCode)) {
-      sentList = sentList.filter(code => code !== currentEmpCode);
-      document.getElementById('toggleSentBtn').innerText = "Mark as Sent";
-    } else {
-      sentList.push(currentEmpCode);
-      document.getElementById('toggleSentBtn').innerText = "Move Back to Pending";
-    }
-    saveSentList(sentList);
-    renderTables();
+    const row = studentsData.find(r => getVal(r, "Employee Code").toLowerCase() === currentEmpCode.toLowerCase());
+    if (!row) return;
+    const newStatus = isStudentSent(row) ? "Not Sent" : "Sended";
+    updateSheetStatus(currentEmpCode, newStatus);
   }
 
   function downloadQR() {
