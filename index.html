@@ -242,7 +242,6 @@
 <script>
   const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQHKK28LBh7x0Sw8oRSUDt7LP7fTFGPxZfkI92KJq2V5uYFqZsamdgpXfFQfV9Z7x7p7BbttPsbQtMP/pub?gid=1360424538&single=true&output=csv";
   const STATUS_API_URL = "https://script.google.com/macros/s/AKfycbxf3w2Pnaib5pjVZhxZ5m6n5oPfogn_YMbGrJGAAh1AV4cE48gxJMLASFsQEdzBT4TV/exec";
-  const FIXED_WHATSAPP_NUMBER = "919074560023";
 
   let studentsData = [];
   let selectedIndices = new Set();
@@ -252,7 +251,10 @@
   function loadSheetData() {
     document.getElementById('status').innerText = "Loading...";
     fetch(SHEET_CSV_URL + "&t=" + new Date().getTime())
-      .then(res => res.text())
+      .then(res => {
+        if (!res.ok) throw new Error("Network response failed");
+        return res.text();
+      })
       .then(csvText => {
         const parsed = Papa.parse(csvText, {
           header: true,
@@ -278,6 +280,24 @@
     return "";
   }
 
+  function getRawPhone(row) {
+    return (
+      getVal(row, "WhatsApp") ||
+      getVal(row, "Whats App") ||
+      getVal(row, "Mobile") ||
+      getVal(row, "Phone") ||
+      getVal(row, "Contact") ||
+      getVal(row, "Number")
+    );
+  }
+
+  function formatWhatsAppNumber(num) {
+    const digits = (num || "").replace(/\D/g, "");
+    if (digits.length === 10) return "91" + digits;
+    if (digits.length === 12 && digits.startsWith("91")) return digits;
+    return digits;
+  }
+
   function getShortUrl(empCode) {
     const baseUrl = window.location.href.substring(0, window.location.href.lastIndexOf('/') + 1);
     return `${baseUrl}view.html?id=${encodeURIComponent(empCode)}`;
@@ -286,6 +306,7 @@
   function buildWhatsAppLink(row) {
     const name = getVal(row, "Student Name");
     const empCode = getVal(row, "Employee Code");
+    const phone = formatWhatsAppNumber(getRawPhone(row));
     const shortUrl = getShortUrl(empCode);
     const msg = encodeURIComponent(
       `KMTWWFB Laptop Distribution 2024-25\n` +
@@ -293,7 +314,7 @@
       `Emp Code: ${empCode}\n\n` +
       `Open your QR Pass:\n${shortUrl}`
     );
-    return `https://wa.me/${FIXED_WHATSAPP_NUMBER}?text=${msg}`;
+    return phone ? `https://wa.me/${phone}?text=${msg}` : `https://wa.me/?text=${msg}`;
   }
 
   function isStudentSent(row) {
@@ -313,14 +334,7 @@
     studentsData.forEach((row, index) => {
       const name = getVal(row, "Student Name");
       const empCode = getVal(row, "Employee Code");
-      const whatsapp =
-        getVal(row, "WhatsApp") ||
-        getVal(row, "Whats App") ||
-        getVal(row, "Mobile") ||
-        getVal(row, "Phone") ||
-        getVal(row, "Contact") ||
-        getVal(row, "Number") ||
-        "-";
+      const whatsapp = getRawPhone(row) || "-";
       const district = getVal(row, "District") || "-";
       const sent = isStudentSent(row);
       const checked = selectedIndices.has(index) ? "checked" : "";
