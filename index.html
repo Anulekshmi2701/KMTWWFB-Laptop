@@ -400,24 +400,41 @@
   }
 
   function sendSelectedWhatsApp() {
-    const indices = Array.from(selectedIndices);
-    if (indices.length === 0) return;
+  const indices = Array.from(selectedIndices);
+  if (indices.length === 0) return;
 
-    indices.forEach((idx, i) => {
-      const row = studentsData[idx];
-      const empCode = getVal(row, "Employee Code");
-      const waLink = buildWhatsAppLink(row);
-      setTimeout(() => {
-        window.open(waLink, "_blank");
-        updateSheetStatus(empCode, "Sended");
-      }, i * 600);
-    });
+  indices.forEach((idx, i) => {
+    const row = studentsData[idx];
+    const empCode = getVal(row, "Employee Code");
+    const name = getVal(row, "Student Name");
+    const phone = formatWhatsAppNumber(getRawPhone(row));
+    const shortUrl = getShortUrl(empCode);
 
-    selectedIndices.clear();
-    document.getElementById('selectAllPending').checked = false;
-    document.getElementById('selectAllSent').checked = false;
-    renderTables();
-  }
+    if (!phone) {
+      document.getElementById('status').innerText = `${name}: നമ്പർ കണ്ടെത്താനായില്ല`;
+      return;
+    }
+
+    const msg = `KMTWWFB Laptop Distribution 2024-25\nStudent: ${name}\nEmp Code: ${empCode}\n\nOpen your QR Pass:\n${shortUrl}`;
+    const apiUrl = `${STATUS_API_URL}?action=sendWA&empCode=${encodeURIComponent(empCode)}&status=Sended&phone=${encodeURIComponent(phone)}&msg=${encodeURIComponent(msg)}`;
+
+    setTimeout(() => {
+      fetch(apiUrl, { mode: "no-cors" })
+        .then(() => {
+          row["QR Status"] = "Sended";
+          renderTables();
+          document.getElementById('status').innerText = `${name}-ന് മെസ്സേജ് അയച്ചു!`;
+        })
+        .catch(() => {
+          document.getElementById('status').innerText = `${name}-ന് മെസ്സേജ് അയക്കാൻ കഴിഞ്ഞില്ല.`;
+        });
+    }, i * 1000);
+  });
+
+  selectedIndices.clear();
+  document.getElementById('selectAllPending').checked = false;
+  document.getElementById('selectAllSent').checked = false;
+}
 
   function generateQR(index) {
     const row = studentsData[index];
