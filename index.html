@@ -15,7 +15,6 @@
       --peacock: #006d77;
       --peacock-dark: #004e59;
       --sky: #38bdf8;
-      --sky-light: #e0f2fe;
     }
 
     * { font-family: 'Plus Jakarta Sans', sans-serif; }
@@ -103,13 +102,35 @@
       color: #fff;
     }
 
+    /* Student Printable Pass Card */
+    .student-pass-box {
+      background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 100%);
+      border: 2px solid #0284c7;
+      border-radius: 20px;
+      padding: 24px 20px;
+      margin-bottom: 18px;
+    }
     .qr-wrapper {
       display: inline-block;
       padding: 14px;
       background: #fff;
-      border-radius: 18px;
+      border-radius: 16px;
       border: 2px solid #bae6fd;
-      box-shadow: 0 8px 24px rgba(0, 109, 119, 0.1);
+      box-shadow: 0 8px 20px rgba(0, 109, 119, 0.1);
+    }
+
+    /* Print only the Student Pass Card */
+    @media print {
+      body * { visibility: hidden; }
+      #printablePass, #printablePass * { visibility: visible; }
+      #printablePass {
+        position: fixed;
+        inset: 0;
+        margin: auto;
+        width: 340px;
+        height: fit-content;
+        box-shadow: none;
+      }
     }
   </style>
 </head>
@@ -120,7 +141,7 @@
     <div class="hero-header d-flex flex-wrap justify-content-between align-items-center gap-3">
       <div>
         <h3 class="fw-bold mb-1">KMTWWFB – Laptop Distribution 2024–25</h3>
-        <p class="mb-0 text-white-50 small">Short QR Link &bull; Bulk Select &bull; Direct WhatsApp Dispatch</p>
+        <p class="mb-0 text-white-50 small">KMTWWFB IT Cell &bull; QR Pass Generator &amp; Bulk Dispatch</p>
       </div>
       <div class="d-flex align-items-center gap-2">
         <span id="status" class="badge bg-white bg-opacity-25 text-white px-3 py-2 rounded-pill fw-normal">Loading...</span>
@@ -167,6 +188,7 @@
                   </th>
                   <th>Emp Code</th>
                   <th>Student Name</th>
+                  <th>Course</th>
                   <th>WhatsApp</th>
                   <th>District</th>
                   <th>Status</th>
@@ -189,6 +211,7 @@
                   </th>
                   <th>Emp Code</th>
                   <th>Student Name</th>
+                  <th>Course</th>
                   <th>WhatsApp</th>
                   <th>District</th>
                   <th>Status</th>
@@ -204,22 +227,33 @@
   </div>
 </div>
 
-<!-- QR Modal -->
+<!-- Student QR Pass Modal -->
 <div class="modal fade" id="qrModal" tabindex="-1">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content text-center border-0 rounded-4 overflow-hidden shadow-lg">
       <div class="modal-header border-0 text-white" style="background: linear-gradient(135deg, #0284c7, #006d77);">
-        <h5 class="modal-title fw-bold" id="modalStudentName">Student QR Code</h5>
+        <h5 class="modal-title fw-bold">Student QR Pass</h5>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
       </div>
       <div class="accent-bar"></div>
       <div class="modal-body p-4">
-        <div class="qr-wrapper my-2">
-          <div id="qrcode"></div>
+
+        <!-- Printable Pass Area (Only QR, Name, Course, KMTWWFB IT Cell) -->
+        <div class="student-pass-box" id="printablePass">
+          <div class="text-uppercase fw-bold small mb-2" style="color: #006d77; letter-spacing: 1px;">
+            KMTWWFB IT CELL
+          </div>
+          <div class="qr-wrapper my-2">
+            <div id="qrcode"></div>
+          </div>
+          <h4 class="fw-bold mt-3 mb-1" style="color: #004e59;" id="modalStudentName">Student Name</h4>
+          <div class="fw-semibold" style="color: #0284c7;" id="modalCourse">Course</div>
         </div>
-        <p class="small text-muted mt-2 mb-1 fw-semibold" id="modalEmpCode"></p>
-        <p class="small text-primary mb-3 text-break" id="modalShortUrl"></p>
+
         <div class="d-grid gap-2">
+          <button class="btn btn-primary rounded-pill fw-semibold" onclick="window.print()">
+            <i class="bi bi-printer-fill me-1"></i> Print / Save Pass
+          </button>
           <button class="btn btn-success rounded-pill fw-semibold" onclick="downloadQR()">
             <i class="bi bi-download me-1"></i> Download QR Image
           </button>
@@ -305,13 +339,14 @@
 
   function buildWhatsAppLink(row) {
     const name = getVal(row, "Student Name");
+    const course = getVal(row, "Course");
     const empCode = getVal(row, "Employee Code");
     const phone = formatWhatsAppNumber(getRawPhone(row));
     const shortUrl = getShortUrl(empCode);
     const msg = encodeURIComponent(
-      `KMTWWFB Laptop Distribution 2024-25\n` +
+      `KMTWWFB IT CELL\n` +
       `Student: ${name}\n` +
-      `Emp Code: ${empCode}\n\n` +
+      `Course: ${course}\n\n` +
       `Open your QR Pass:\n${shortUrl}`
     );
     return phone ? `https://wa.me/${phone}?text=${msg}` : `https://wa.me/?text=${msg}`;
@@ -333,6 +368,7 @@
 
     studentsData.forEach((row, index) => {
       const name = getVal(row, "Student Name");
+      const course = getVal(row, "Course") || "-";
       const empCode = getVal(row, "Employee Code");
       const whatsapp = getRawPhone(row) || "-";
       const district = getVal(row, "District") || "-";
@@ -351,6 +387,7 @@
           </td>
           <td><span class="badge bg-info bg-opacity-10 text-dark fw-semibold">${empCode}</span></td>
           <td class="fw-bold">${name}</td>
+          <td class="small text-secondary">${course}</td>
           <td class="small text-secondary">${whatsapp}</td>
           <td class="small text-secondary">${district}</td>
           <td>${statusBadge}</td>
@@ -400,53 +437,48 @@
   }
 
   function sendSelectedWhatsApp() {
-  const indices = Array.from(selectedIndices);
-  if (indices.length === 0) return;
+    const indices = Array.from(selectedIndices);
+    if (indices.length === 0) return;
 
-  indices.forEach((idx, i) => {
-    const row = studentsData[idx];
-    const empCode = getVal(row, "Employee Code");
-    const name = getVal(row, "Student Name");
-    const phone = formatWhatsAppNumber(getRawPhone(row));
-    const shortUrl = getShortUrl(empCode);
+    indices.forEach((idx, i) => {
+      const row = studentsData[idx];
+      const empCode = getVal(row, "Employee Code");
+      const name = getVal(row, "Student Name");
+      const course = getVal(row, "Course");
+      const phone = formatWhatsAppNumber(getRawPhone(row));
+      const shortUrl = getShortUrl(empCode);
 
-    if (!phone) {
-      document.getElementById('status').innerText = `${name}: നമ്പർ കണ്ടെത്താനായില്ല`;
-      return;
-    }
+      if (!phone) return;
 
-    const msg = `KMTWWFB Laptop Distribution 2024-25\nStudent: ${name}\nEmp Code: ${empCode}\n\nOpen your QR Pass:\n${shortUrl}`;
-    const apiUrl = `${STATUS_API_URL}?action=sendWA&empCode=${encodeURIComponent(empCode)}&status=Sended&phone=${encodeURIComponent(phone)}&msg=${encodeURIComponent(msg)}`;
+      const msg = `KMTWWFB IT CELL\nStudent: ${name}\nCourse: ${course}\n\nOpen your QR Pass:\n${shortUrl}`;
+      const apiUrl = `${STATUS_API_URL}?action=sendWA&empCode=${encodeURIComponent(empCode)}&status=Sended&phone=${encodeURIComponent(phone)}&msg=${encodeURIComponent(msg)}`;
 
-    setTimeout(() => {
-      fetch(apiUrl, { mode: "no-cors" })
-        .then(() => {
-          row["QR Status"] = "Sended";
-          renderTables();
-          document.getElementById('status').innerText = `${name}-ന് മെസ്സേജ് അയച്ചു!`;
-        })
-        .catch(() => {
-          document.getElementById('status').innerText = `${name}-ന് മെസ്സേജ് അയക്കാൻ കഴിഞ്ഞില്ല.`;
-        });
-    }, i * 1000);
-  });
+      setTimeout(() => {
+        fetch(apiUrl, { mode: "no-cors" })
+          .then(() => {
+            row["QR Status"] = "Sended";
+            renderTables();
+            document.getElementById('status').innerText = `${name} → Sent`;
+          });
+      }, i * 1000);
+    });
 
-  selectedIndices.clear();
-  document.getElementById('selectAllPending').checked = false;
-  document.getElementById('selectAllSent').checked = false;
-}
+    selectedIndices.clear();
+    document.getElementById('selectAllPending').checked = false;
+    document.getElementById('selectAllSent').checked = false;
+  }
 
   function generateQR(index) {
     const row = studentsData[index];
     const empCode = getVal(row, "Employee Code");
     const name = getVal(row, "Student Name");
+    const course = getVal(row, "Course") || "-";
     const shortUrl = getShortUrl(empCode);
 
     currentEmpCode = empCode;
 
     document.getElementById('modalStudentName').innerText = name;
-    document.getElementById('modalEmpCode').innerText = `Employee Code: ${empCode}`;
-    document.getElementById('modalShortUrl').innerText = shortUrl;
+    document.getElementById('modalCourse').innerText = course;
 
     const qrContainer = document.getElementById('qrcode');
     qrContainer.innerHTML = "";
