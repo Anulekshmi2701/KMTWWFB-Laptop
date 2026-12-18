@@ -148,6 +148,9 @@
         <button class="btn btn-light btn-sm rounded-pill px-3 fw-semibold" onclick="loadSheetData()">
           <i class="bi bi-arrow-clockwise me-1"></i> Refresh
         </button>
+        <a href="scanner.html" target="_blank" class="btn btn-warning btn-sm rounded-pill px-3 fw-semibold text-dark">
+          <i class="bi bi-qr-code-scan me-1"></i> Open Scanner
+        </a>
       </div>
     </div>
     <div class="accent-bar"></div>
@@ -473,7 +476,10 @@
     const empCode = getVal(row, "Employee Code");
     const name = getVal(row, "Student Name");
     const course = getVal(row, "Course") || "-";
-    const shortUrl = getShortUrl(empCode);
+    const shortUrl = getShortUrl(empCode); // pass.html?id=... (for student)
+
+    const baseUrl = window.location.href.substring(0, window.location.href.lastIndexOf('/') + 1);
+    const projectorUrl = `${baseUrl}view.html?id=${encodeURIComponent(empCode)}`; // view.html?id=... (for projector)
 
     currentEmpCode = empCode;
 
@@ -485,14 +491,13 @@
     new QRCode(qrContainer, { text: shortUrl, width: 200, height: 200 });
 
     document.getElementById('whatsappBtn').href = buildWhatsAppLink(row);
-    document.getElementById('previewBtn').href = shortUrl;
+    document.getElementById('previewBtn').href = projectorUrl;
 
     const sent = isStudentSent(row);
     document.getElementById('toggleSentBtn').innerText = sent ? "Mark as Not Sent" : "Mark as Sended";
 
     qrModal.show();
   }
-
   function updateSheetStatus(empCode, newStatus) {
     if (!empCode) return;
     const row = studentsData.find(r => getVal(r, "Employee Code").toLowerCase() === empCode.toLowerCase());
