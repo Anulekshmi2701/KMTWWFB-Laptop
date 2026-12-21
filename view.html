@@ -299,10 +299,7 @@
             <div class="info-label"><i class="bi bi-geo-alt-fill me-1"></i>District</div>
             <div class="info-val">${student.district || '-'}</div>
           </div>
-          <div class="info-pill full-width">
-            <div class="info-label"><i class="bi bi-building me-1"></i>Institution</div>
-            <div class="info-val">${student.institution}</div>
-          </div>
+       
           <div class="info-pill">
             <div class="info-label"><i class="bi bi-person-fill me-1"></i>Father's Name</div>
             <div class="info-val">${student.father || '-'}</div>
@@ -326,7 +323,6 @@
     renderStudent({
       name: getVal(row, "Student Name"),
       course: getVal(row, "Course"),
-      institution: getVal(row, "Institution"),
       father: getVal(row, "Father"),
       mother: getVal(row, "Mother"),
       empCode: getVal(row, "Employee Code"),
