@@ -113,16 +113,15 @@
       font-weight: 800;
       font-size: 1.35rem;
     }
-    .brand-icon {
-      width: 50px;
-      height: 50px;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.22);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.5rem;
-      animation: iconBob 3s ease-in-out infinite;
+    .brand-logo {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #ffffff;
+      padding: 2px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+      animation: iconBob 3.5s ease-in-out infinite;
     }
     @keyframes iconBob {
       0%, 100% { transform: translateY(0); }
@@ -353,7 +352,7 @@
 
   <div class="top-nav">
     <div class="brand-mark">
-      <div class="brand-icon"><i class="bi bi-laptop"></i></div>
+      <img src="logo.jpg" alt="KMTWWFB Logo" class="brand-logo">
       <span>KMTWWFB<br><small style="font-weight:500; opacity:0.85; font-size:0.85rem;">IT Cell &bull; Laptop Distribution</small></span>
     </div>
     <div class="pass-pill">2024–25</div>
@@ -372,7 +371,7 @@
 
 <script>
   const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQHKK28LBh7x0Sw8oRSUDt7LP7fTFGPxZfkI92KJq2V5uYFqZsamdgpXfFQfV9Z7x7p7BbttPsbQtMP/pub?gid=1360424538&single=true&output=csv";
-  const STATUS_API_URL = "https://script.google.com/macros/s/AKfycbxf3w2Pnaib5pjVZhxZ5m6n5oPfogn_YMbGrJGAAh1AV4cE48gxJMLASFsQEdzBT4TV/exec";
+  const STATUS_API_URL = "https://script.google.com/macros/s/AKfycbyJ-670ZpnNyysBbxKN--UWPXLYfhyWK1e3xd2923yAgOq2nPJc96sF56RW8CKerqZK/exec";
 
   const params = new URLSearchParams(window.location.search);
   const urlEmpId = params.get('id');

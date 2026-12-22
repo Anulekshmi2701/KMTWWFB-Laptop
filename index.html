@@ -38,6 +38,17 @@
       padding: 26px 32px;
     }
 
+    .header-logo {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #ffffff;
+      padding: 2px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+      flex-shrink: 0;
+    }
+
     .accent-bar {
       height: 5px;
       background: linear-gradient(90deg, #38bdf8, #0ea5e9, #006d77, #14b8a6);
@@ -137,9 +148,12 @@
 <div class="container py-4">
   <div class="main-card">
     <div class="hero-header d-flex flex-wrap justify-content-between align-items-center gap-3">
-      <div>
-        <h3 class="fw-bold mb-1">KMTWWFB – Laptop Distribution 2024–25</h3>
-        <p class="mb-0 text-white-50 small">KMTWWFB IT Cell &bull; Automated Email QR Pass Dispatch (tvmcallcentre@gmail.com)</p>
+      <div class="d-flex align-items-center gap-3">
+        <img src="logo.jpg" alt="KMTWWFB Logo" class="header-logo">
+        <div>
+          <h3 class="fw-bold mb-1">KMTWWFB – Laptop Distribution 2024–25</h3>
+          <p class="mb-0 text-white-50 small">KMTWWFB IT Cell &bull; Automated Email QR Pass Dispatch (tvmcallcentre@gmail.com)</p>
+        </div>
       </div>
       <div class="d-flex align-items-center gap-2">
         <span id="status" class="badge bg-white bg-opacity-25 text-white px-3 py-2 rounded-pill fw-normal">Loading...</span>
@@ -240,6 +254,7 @@
       <div class="modal-body p-4">
 
         <div class="student-pass-box" id="printablePass">
+          <img src="logo.jpg" alt="KMTWWFB Logo" style="width: 48px; height: 48px; border-radius: 50%; object-fit: cover; margin-bottom: 6px;">
           <div class="text-uppercase fw-bold small mb-2" style="color: #006d77; letter-spacing: 1px;">
             KMTWWFB IT CELL
           </div>
