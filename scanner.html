@@ -3,132 +3,191 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>KMTWWFB - Office QR Scanner</title>
+  <title>KMTWWFB QR Scanner</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/html5-qrcode"></script>
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+
   <style>
     * { font-family: 'Plus Jakarta Sans', sans-serif; }
     body {
       min-height: 100vh;
-      margin: 0;
-      background: linear-gradient(135deg, #004e59 0%, #006d77 55%, #0284c7 100%);
-      color: #fff;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
+      background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 50%, #ccfbf1 100%);
+      padding: 16px;
     }
     .scanner-card {
-      width: 100%;
-      max-width: 440px;
-      background: rgba(255, 255, 255, 0.96);
-      color: #004e59;
-      border-radius: 26px;
-      padding: 22px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
-      text-align: center;
+      max-width: 480px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 24px;
+      box-shadow: 0 18px 45px rgba(0, 109, 119, 0.15);
+      overflow: hidden;
+    }
+    .header-bar {
+      background: linear-gradient(135deg, #0284c7, #006d77, #004e59);
+      color: #fff;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .header-logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #fff;
+      padding: 2px;
     }
     #reader {
       width: 100%;
       border-radius: 16px;
       overflow: hidden;
-      border: 3px solid #0284c7;
+      border: 2px solid #bae6fd;
     }
-    .status-pill {
+    .scanned-box {
+      background: #f0f9ff;
+      border: 2px solid #0284c7;
+      border-radius: 18px;
+      padding: 18px;
       margin-top: 16px;
-      padding: 12px 16px;
-      border-radius: 14px;
-      background: #e0f2fe;
-      color: #004e59;
-      font-weight: 700;
-      font-size: 0.95rem;
+      animation: popIn 0.3s ease-out;
     }
-    .status-pill.success {
-      background: #dcfce7;
-      color: #166534;
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to   { opacity: 1; transform: scale(1); }
     }
   </style>
 </head>
 <body>
 
 <div class="scanner-card">
-  <div class="d-flex align-items-center justify-content-center gap-2 mb-1">
-    <i class="bi bi-qr-code-scan fs-4 text-primary"></i>
-    <h4 class="fw-bold mb-0">KMTWWFB Scanner</h4>
+  <div class="header-bar">
+    <img src="logo.jpg" alt="KMTWWFB Logo" class="header-logo">
+    <div>
+      <h5 class="fw-bold mb-0">KMTWWFB QR Scanner</h5>
+      <small class="text-white-50">Scan Pass &bull; Projector + Disburse</small>
+    </div>
   </div>
-  <p class="small text-muted mb-3">Scan Student QR Pass &rarr; Auto-shows on Projector</p>
 
-  <div id="reader"></div>
+  <div class="p-3 p-md-4">
+    <div id="reader"></div>
 
-  <div id="scanStatus" class="status-pill">
-    Waiting for QR Code...
+    <div class="mt-3 text-center">
+      <span id="scanStatus" class="badge bg-info bg-opacity-10 text-dark px-3 py-2 rounded-pill fw-semibold">
+        Point camera at student's QR code
+      </span>
+    </div>
+
+    <!-- Scanned Student Result + Disburse Button -->
+    <div id="resultCard" class="scanned-box d-none text-center">
+      <div class="small text-uppercase fw-bold text-primary mb-1" id="resEmpCode">-</div>
+      <h4 class="fw-bold mb-1" style="color: #004e59;" id="resName">Student Name</h4>
+      <div class="text-secondary fw-semibold small mb-3" id="resDetails">Course &bull; District</div>
+
+      <div id="disburseActionArea">
+        <button id="disburseBtn" class="btn btn-success btn-lg w-100 rounded-pill fw-bold shadow-sm" onclick="confirmDisburse()">
+          <i class="bi bi-check-circle-fill me-2"></i> Mark Laptop Disbursed
+        </button>
+      </div>
+    </div>
   </div>
-  <div id="lastScanned" class="small text-muted mt-2 fw-semibold"></div>
 </div>
 
 <script>
-  const STATUS_API_URL = "https://script.google.com/macros/s/AKfycbxf3w2Pnaib5pjVZhxZ5m6n5oPfogn_YMbGrJGAAh1AV4cE48gxJMLASFsQEdzBT4TV/exec";
+  const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQHKK28LBh7x0Sw8oRSUDt7LP7fTFGPxZfkI92KJq2V5uYFqZsamdgpXfFQfV9Z7x7p7BbttPsbQtMP/pub?gid=1360424538&single=true&output=csv";
+  const STATUS_API_URL = "https://script.google.com/macros/s/AKfycbyJ-670ZpnNyysBbxKN--UWPXLYfhyWK1e3xd2923yAgOq2nPJc96sF56RW8CKerqZK/exec";
 
-  let lastCode = "";
-  let cooldown = false;
+  let studentsData = [];
+  let activeScannedEmpCode = "";
+  let lastScannedCode = "";
+  let lastScanTime = 0;
 
-  function extractEmpId(decodedText) {
-    try {
-      const url = new URL(decodedText);
-      const id = url.searchParams.get("id");
-      if (id) return id.trim();
-    } catch (e) {
-      // Plain text employee code fallback
+  fetch(SHEET_CSV_URL + "&t=" + new Date().getTime())
+    .then(res => res.text())
+    .then(csvText => {
+      const parsed = Papa.parse(csvText, {
+        header: true,
+        skipEmptyLines: true,
+        transformHeader: h => h.trim()
+      });
+      studentsData = parsed.data;
+    });
+
+  function getVal(row, keyPart) {
+    for (let key in row) {
+      if (key.toLowerCase().includes(keyPart.toLowerCase())) {
+        return row[key] ? row[key].trim() : "";
+      }
     }
-    return decodedText.trim();
+    return "";
   }
 
-  function sendToProjector(empId) {
-    const statusBox = document.getElementById("scanStatus");
-    const lastBox = document.getElementById("lastScanned");
-
-    statusBox.className = "status-pill";
-    statusBox.innerText = `Sending ${empId} to Projector...`;
-
-    const apiUrl = `${STATUS_API_URL}?action=setScan&empCode=${encodeURIComponent(empId)}`;
-    fetch(apiUrl, { mode: "no-cors" })
-      .then(() => {
-        statusBox.className = "status-pill success";
-        statusBox.innerHTML = `<i class="bi bi-check-circle-fill me-1"></i> Shown on Projector: ${empId}`;
-        lastBox.innerText = `Last scanned at ${new Date().toLocaleTimeString()}`;
-      })
-      .catch(() => {
-        statusBox.innerText = "Network error! Try scanning again.";
-      });
+  function extractEmpCode(qrText) {
+    try {
+      if (qrText.includes("id=")) {
+        const url = new URL(qrText);
+        return decodeURIComponent(url.searchParams.get("id") || "").trim();
+      }
+    } catch (e) {}
+    return qrText.trim();
   }
 
   function onScanSuccess(decodedText) {
-    if (cooldown) return;
-    const empId = extractEmpId(decodedText);
-    if (!empId) return;
+    const empCode = extractEmpCode(decodedText);
+    const now = Date.now();
+    if (!empCode || (empCode === lastScannedCode && now - lastScanTime < 4000)) return;
 
-    // Prevent rapid double scans of the same QR
-    if (empId === lastCode) return;
-    lastCode = empId;
-    cooldown = true;
+    lastScannedCode = empCode;
+    lastScanTime = now;
+    activeScannedEmpCode = empCode;
 
-    if (navigator.vibrate) navigator.vibrate(150);
-    sendToProjector(empId);
+    document.getElementById("scanStatus").innerText = `Scanned: ${empCode} (Sent to Projector)`;
 
-    setTimeout(() => {
-      cooldown = false;
-      lastCode = "";
-    }, 3000);
+    // 1. Trigger Projector View (view.html)
+    fetch(`${STATUS_API_URL}?action=setScan&empCode=${encodeURIComponent(empCode)}`, { mode: "no-cors" });
+
+    // 2. Show Student Card + Disburse Button on Phone
+    const row = studentsData.find(r => getVal(r, "Employee Code").toLowerCase() === empCode.toLowerCase());
+    document.getElementById("resEmpCode").innerText = empCode;
+    document.getElementById("resName").innerText = row ? getVal(row, "Student Name") : empCode;
+    document.getElementById("resDetails").innerText = row
+      ? `${getVal(row, "Course")} • ${getVal(row, "District")}`
+      : "Verified Pass";
+
+    document.getElementById("disburseActionArea").innerHTML = `
+      <button id="disburseBtn" class="btn btn-success btn-lg w-100 rounded-pill fw-bold shadow-sm" onclick="confirmDisburse()">
+        <i class="bi bi-check-circle-fill me-2"></i> Mark Laptop Disbursed
+      </button>
+    `;
+    document.getElementById("resultCard").classList.remove("d-none");
   }
 
-  const html5QrcodeScanner = new Html5QrcodeScanner(
-    "reader",
-    { fps: 10, qrbox: { width: 240, height: 240 } },
-    false
-  );
+  function confirmDisburse() {
+    if (!activeScannedEmpCode) return;
+    const btn = document.getElementById("disburseBtn");
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span> Updating...`;
+    }
+
+    fetch(`${STATUS_API_URL}?action=markDisbursed&empCode=${encodeURIComponent(activeScannedEmpCode)}`, { mode: "no-cors" })
+      .then(() => {
+        document.getElementById("disburseActionArea").innerHTML = `
+          <div class="alert alert-success rounded-pill fw-bold mb-0 py-2">
+            <i class="bi bi-patch-check-fill me-1"></i> Laptop Disbursed!
+          </div>
+        `;
+        document.getElementById("scanStatus").innerText = `${activeScannedEmpCode} marked Disbursed!`;
+      });
+  }
+
+  const html5QrcodeScanner = new Html5QrcodeScanner("reader", {
+    fps: 10,
+    qrbox: { width: 240, height: 240 }
+  }, false);
   html5QrcodeScanner.render(onScanSuccess);
 </script>
 </body>

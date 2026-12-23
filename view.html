@@ -165,9 +165,9 @@
     }
 
     .photo-holder {
-      width: 250px;
-      height: 250px;
-      margin: 0 auto 20px;
+      width: 240px;
+      height: 240px;
+      margin: 0 auto 18px;
       border-radius: 22px;
       padding: 6px;
       background: linear-gradient(135deg, #38bdf8, #006d77, #14b8a6);
@@ -188,47 +188,41 @@
       font-family: 'Montserrat', sans-serif;
       color: #004e59;
       font-weight: 800;
-      font-size: 2.1rem;
+      font-size: 2rem;
       text-transform: uppercase;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
       line-height: 1.15;
     }
     .student-sub {
       color: #0284c7;
       font-weight: 700;
-      font-size: 1.3rem;
-      margin-bottom: 14px;
+      font-size: 1.25rem;
+      margin-bottom: 16px;
     }
 
-    .disbursed-badge {
-      position: relative;
-      overflow: hidden;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: linear-gradient(135deg, #16a34a, #0d9488);
-      color: #ffffff;
+    /* Interactive Disburse Button on Projector Screen */
+    .btn-disburse-live {
+      width: 100%;
+      border: none;
       border-radius: 50px;
-      padding: 10px 24px;
-      font-size: 1rem;
+      padding: 13px 22px;
+      font-size: 1.05rem;
       font-weight: 800;
-      letter-spacing: 0.5px;
-      box-shadow: 0 8px 20px rgba(22, 163, 74, 0.35);
+      letter-spacing: 0.4px;
+      color: #fff;
+      background: linear-gradient(135deg, #0284c7, #006d77);
+      box-shadow: 0 10px 24px rgba(2, 132, 199, 0.35);
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
-    .disbursed-badge::after {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: -100%;
-      width: 60%;
-      height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
-      animation: shimmerSweep 2.6s infinite;
+    .btn-disburse-live:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 28px rgba(0, 109, 119, 0.45);
     }
-    @keyframes shimmerSweep {
-      0%   { left: -100%; }
-      60%  { left: 140%; }
-      100% { left: 140%; }
+    .btn-disburse-live.confirmed {
+      background: linear-gradient(135deg, #16a34a, #0d9488);
+      box-shadow: 0 10px 24px rgba(22, 163, 74, 0.4);
+      cursor: default;
     }
 
     .right-panel { color: #fff; }
@@ -349,7 +343,7 @@
   <div class="top-nav">
     <div class="brand-mark">
       <img src="logo.jpg" alt="KMTWWFB Logo" class="brand-logo">
-      <span>KMTWWFB<br><small style="font-weight:500; opacity:0.85; font-size:0.85rem;">IT Cell &bull; Laptop Distribution</small></span>
+      <span>KERALA MOTOR TRANSPORT WORKERS WELFARE FUND BOARD<br><small style="font-weight:500; opacity:0.85; font-size:0.85rem;">IT Cell &bull; Laptop Distribution</small></span>
     </div>
     <div class="pass-pill">2024–25</div>
   </div>
@@ -385,6 +379,21 @@
     return "";
   }
 
+  function confirmDisburseFromView(empCode) {
+    const btn = document.getElementById('liveDisburseBtn');
+    const titleEl = document.getElementById('heroStatusTitle');
+    if (btn) {
+      btn.classList.add('confirmed');
+      btn.innerHTML = `<i class="bi bi-check-circle-fill me-2"></i> LAPTOP DISBURSED`;
+      btn.disabled = true;
+    }
+    if (titleEl) {
+      titleEl.innerHTML = `OFFICIAL PASS &bull; LAPTOP DISBURSED`;
+    }
+
+    fetch(`${STATUS_API_URL}?action=markDisbursed&empCode=${encodeURIComponent(empCode)}`, { mode: "no-cors" });
+  }
+
   function renderStudent(student) {
     let fileId = "";
     if (student.photo) {
@@ -393,6 +402,8 @@
     }
     const primaryPhoto = fileId ? `https://lh3.googleusercontent.com/d/${fileId}=w1000` : "https://via.placeholder.com/250?text=No+Photo";
     const backupPhoto = fileId ? `https://drive.google.com/thumbnail?id=${fileId}&sz=w1000` : "https://via.placeholder.com/250?text=No+Photo";
+
+    const alreadyDisbursed = student.laptopStatus.toLowerCase().includes("disbursed");
 
     container.innerHTML = `
       <div class="profile-card">
@@ -406,13 +417,17 @@
         <div class="student-name">${student.name}</div>
         <div class="student-sub">${student.course}</div>
 
-        <div class="disbursed-badge">
-          <i class="bi bi-check-circle-fill"></i> LAPTOP DISBURSED
-        </div>
+        <button id="liveDisburseBtn"
+                class="btn-disburse-live ${alreadyDisbursed ? 'confirmed' : ''}"
+                onclick="confirmDisburseFromView('${student.empCode}')"
+                ${alreadyDisbursed ? 'disabled' : ''}>
+          <i class="bi ${alreadyDisbursed ? 'bi-check-circle-fill' : 'bi-laptop'} me-2"></i>
+          ${alreadyDisbursed ? 'LAPTOP DISBURSED' : 'Mark Laptop Disbursed'}
+        </button>
       </div>
 
       <div class="right-panel">
-        <div class="hero-title">OFFICIAL PASS &bull; LAPTOP DISBURSED</div>
+        <div class="hero-title" id="heroStatusTitle">OFFICIAL PASS &bull; ${alreadyDisbursed ? 'LAPTOP DISBURSED' : 'VERIFIED BENEFICIARY'}</div>
         <div class="hero-subtitle">Kerala Motor Transport Workers Welfare Fund Board</div>
 
         <div class="info-grid">
@@ -452,7 +467,8 @@
       empCode: getVal(row, "Employee Code"),
       district: getVal(row, "District"),
       address: getVal(row, "Address"),
-      photo: getVal(row, "Photo")
+      photo: getVal(row, "Photo"),
+      laptopStatus: getVal(row, "Laptop Status")
     });
   }
 
@@ -462,7 +478,14 @@
       .then(data => {
         if (data && data.ok && data.id && data.time !== currentScanTime) {
           currentScanTime = data.time;
-          showStudentById(data.id);
+          // Refresh CSV briefly so latest status is accurate, then show card
+          fetch(SHEET_CSV_URL + "&t=" + new Date().getTime())
+            .then(r => r.text())
+            .then(csv => {
+              studentsData = Papa.parse(csv, { header: true, skipEmptyLines: true, transformHeader: h => h.trim() }).data;
+              showStudentById(data.id);
+            })
+            .catch(() => showStudentById(data.id));
         }
       })
       .catch(() => {});
