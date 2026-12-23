@@ -44,7 +44,6 @@
       100% { background-position: 0% 50%; }
     }
 
-    /* Moving Decorative Rings */
     .curve-ring {
       position: absolute;
       border-radius: 50%;
@@ -69,7 +68,6 @@
       100% { transform: translate(-40px, -30px) scale(1.05); }
     }
 
-    /* Floating Light Particles */
     .particles {
       position: absolute;
       inset: 0;
@@ -148,7 +146,6 @@
       align-items: center;
     }
 
-    /* Left Profile Card Pop-in & Gentle Float */
     .profile-card {
       background: #f8fdff;
       border-radius: 28px;
@@ -200,33 +197,33 @@
       color: #0284c7;
       font-weight: 700;
       font-size: 1.3rem;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
-    /* Verified Badge with Shimmer */
-    .verified-outline {
+    .disbursed-badge {
       position: relative;
       overflow: hidden;
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      background: #e0f2fe;
-      color: #006d77;
-      border: 2px solid #0284c7;
+      background: linear-gradient(135deg, #16a34a, #0d9488);
+      color: #ffffff;
       border-radius: 50px;
-      padding: 8px 22px;
-      font-size: 0.95rem;
+      padding: 10px 24px;
+      font-size: 1rem;
       font-weight: 800;
+      letter-spacing: 0.5px;
+      box-shadow: 0 8px 20px rgba(22, 163, 74, 0.35);
     }
-    .verified-outline::after {
+    .disbursed-badge::after {
       content: "";
       position: absolute;
       top: 0;
       left: -100%;
       width: 60%;
       height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85), transparent);
-      animation: shimmerSweep 2.8s infinite;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+      animation: shimmerSweep 2.6s infinite;
     }
     @keyframes shimmerSweep {
       0%   { left: -100%; }
@@ -294,7 +291,6 @@
       line-height: 1.25;
     }
 
-    /* Ready for Scan Pulse Animation */
     .waiting-box {
       grid-column: span 2;
       text-align: center;
@@ -410,13 +406,13 @@
         <div class="student-name">${student.name}</div>
         <div class="student-sub">${student.course}</div>
 
-        <div class="verified-outline">
-          <i class="bi bi-patch-check-fill"></i> Verified Beneficiary
+        <div class="disbursed-badge">
+          <i class="bi bi-check-circle-fill"></i> LAPTOP DISBURSED
         </div>
       </div>
 
       <div class="right-panel">
-        <div class="hero-title">OFFICIAL PASS &bull; LAPTOP BENEFICIARY</div>
+        <div class="hero-title">OFFICIAL PASS &bull; LAPTOP DISBURSED</div>
         <div class="hero-subtitle">Kerala Motor Transport Workers Welfare Fund Board</div>
 
         <div class="info-grid">
