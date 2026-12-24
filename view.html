@@ -21,7 +21,6 @@
       overflow-x: hidden;
     }
 
-    /* Full-Screen Edge-to-Edge Stage Background */
     .projector-frame {
       position: relative;
       width: 100vw;
@@ -40,7 +39,6 @@
       100% { background-position: 0% 50%; }
     }
 
-    /* Decorative Background Rings */
     .curve-ring {
       position: absolute;
       border-radius: 50%;
@@ -66,7 +64,6 @@
       100% { transform: translate(-45px, -35px) scale(1.05); }
     }
 
-    /* Floating Golden & Cyan Light Particles */
     .particles {
       position: absolute;
       inset: 0;
@@ -94,7 +91,6 @@
       100% { transform: translateY(-105vh) scale(1.25); opacity: 0; }
     }
 
-    /* Top Header Bar */
     .top-nav {
       position: relative;
       z-index: 4;
@@ -156,7 +152,6 @@
       box-shadow: 0 6px 20px rgba(250, 204, 21, 0.4);
     }
 
-    /* Full-Screen Content Grid */
     .content-grid {
       position: relative;
       z-index: 3;
@@ -169,7 +164,6 @@
       align-items: center;
     }
 
-    /* Standby / Welcome Window */
     .standby-stage {
       grid-column: span 2;
       display: flex;
@@ -308,7 +302,6 @@
       50%      { opacity: 0.3; }
     }
 
-    /* Full-Screen Student Verification View */
     .profile-card {
       background: rgba(255, 255, 255, 0.97);
       border-radius: 30px;
@@ -503,7 +496,7 @@
   const clearBtn = document.getElementById('clearBtn');
 
   let studentsData = [];
-  let currentScanTime = "0";
+  let currentScanTime = null; // null = not initialized yet, prevents old scan from overwriting manual ?id=
   let disbursedTotalCount = 0;
   let isShowingStudent = false;
 
@@ -534,12 +527,15 @@
           <img src="logo.jpg" alt="KMTWWFB Logo" class="centerpiece-logo">
         </div>
 
-        <div class="ceremony-title">Kerala Motor Transport Workers' Welfare Fund Board</div>
-        <div class="board-heading">Laptop Distribution Ceremony 2024–25</div>
+        <div class="board-heading">Kerala Motor Transport Workers' Welfare Fund Board</div>
+        <div class="ceremony-title">Laptop Distribution Ceremony 2024–25</div>
         <div class="ceremony-sub">Digital Beneficiary Verification &bull; IT Cell</div>
 
         <div class="live-stats-strip">
-          
+          <div class="stat-chip">
+            <span class="dot-live"></span>
+            <span>Ready for QR Verification</span>
+          </div>
           <div class="stat-chip">
             <i class="bi bi-laptop text-warning"></i>
             <span>Laptops Disbursed: <strong id="liveDisbursedStat" class="text-warning">${disbursedTotalCount}</strong></span>
@@ -645,7 +641,16 @@
     fetch(`${STATUS_API_URL}?action=getScan&t=${new Date().getTime()}`)
       .then(res => res.json())
       .then(data => {
-        if (data && data.ok && data.id && data.time !== currentScanTime) {
+        if (!data || !data.ok) return;
+
+        // First poll: record existing server scan time without overriding manual ?id= or standby screen
+        if (currentScanTime === null) {
+          currentScanTime = data.time || "0";
+          return;
+        }
+
+        // Subsequent polls: only switch if a NEW scan occurred after page opened
+        if (data.id && data.time && data.time !== currentScanTime) {
           currentScanTime = data.time;
           showStudentById(data.id);
         }
