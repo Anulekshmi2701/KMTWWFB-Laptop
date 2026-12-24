@@ -74,6 +74,50 @@
       color: #fff;
     }
 
+    /* Search Box Styling */
+    .search-box-wrap {
+      position: relative;
+      min-width: 270px;
+      max-width: 340px;
+      flex: 1;
+    }
+    .search-input-modern {
+      border-radius: 50px;
+      border: 1.5px solid #bae6fd;
+      padding: 8px 38px 8px 38px;
+      font-size: 0.9rem;
+      background: #f8fdff;
+      color: #004e59;
+      transition: all 0.2s ease;
+    }
+    .search-input-modern:focus {
+      border-color: #006d77;
+      box-shadow: 0 0 0 3px rgba(0, 109, 119, 0.14);
+      background: #ffffff;
+    }
+    .search-icon-left {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #0284c7;
+      pointer-events: none;
+    }
+    .search-clear-btn {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: #64748b;
+      padding: 0 4px;
+      cursor: pointer;
+    }
+    .search-clear-btn:hover {
+      color: #0f172a;
+    }
+
     .table-modern {
       border-collapse: separate;
       border-spacing: 0 8px;
@@ -188,9 +232,18 @@
           </li>
         </ul>
 
-        <!-- Bulk Email Action Bar -->
-        <div class="d-flex align-items-center gap-2">
-          <span class="small text-muted fw-semibold" id="selectedCountText">0 selected</span>
+        <!-- Search Bar + Bulk Email Action -->
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <div class="search-box-wrap">
+            <i class="bi bi-search search-icon-left"></i>
+            <input type="text" id="searchInput" class="form-control search-input-modern"
+                   placeholder="Search name, emp code, district..." oninput="handleSearch(this.value)">
+            <button type="button" id="clearSearchBtn" class="search-clear-btn d-none" onclick="clearSearch()" title="Clear Search">
+              <i class="bi bi-x-circle-fill"></i>
+            </button>
+          </div>
+
+          <span class="small text-muted fw-semibold ms-1" id="selectedCountText">0 selected</span>
           <button class="btn btn-primary rounded-pill px-3 fw-semibold btn-sm" id="sendSelectedBtn" onclick="sendSelectedEmails()" disabled>
             <i class="bi bi-envelope-fill me-1"></i> Send Selected via Email
           </button>
@@ -325,7 +378,21 @@
   let selectedIndices = new Set();
   let currentEmpCode = "";
   let currentIndex = -1;
+  let searchQuery = "";
   const qrModal = new bootstrap.Modal(document.getElementById('qrModal'));
+
+  function handleSearch(val) {
+    searchQuery = val.trim().toLowerCase();
+    const clearBtn = document.getElementById('clearSearchBtn');
+    if (searchQuery) clearBtn.classList.remove('d-none');
+    else clearBtn.classList.add('d-none');
+    renderTables();
+  }
+
+  function clearSearch() {
+    document.getElementById('searchInput').value = "";
+    handleSearch("");
+  }
 
   function loadSheetData() {
     document.getElementById('status').innerText = "Loading...";
@@ -351,7 +418,6 @@
       });
   }
 
-  // Auto-sync live QR & Laptop statuses every 3 seconds without page refresh
   function syncLiveStatuses() {
     if (!studentsData.length) return;
     fetch(`${STATUS_API_URL}?action=getLiveStatuses&t=${new Date().getTime()}`)
@@ -440,6 +506,12 @@
       const laptopStatusText = getVal(row, "Laptop Status") || "Disbursed";
       const checked = selectedIndices.has(index) ? "checked" : "";
 
+      // Filter by search query across Emp Code, Name, Course, Email, District
+      if (searchQuery) {
+        const haystack = `${empCode} ${name} ${course} ${email} ${district}`.toLowerCase();
+        if (!haystack.includes(searchQuery)) return;
+      }
+
       if (disbursed) {
         disbursedBody.innerHTML += `
           <tr>
@@ -506,6 +578,16 @@
         pendingCount++;
       }
     });
+
+    if (pendingCount === 0) {
+      pendingBody.innerHTML = `<tr><td colspan="8" class="text-center text-muted py-4">No matching records in Not Sent</td></tr>`;
+    }
+    if (sentCount === 0) {
+      sentBody.innerHTML = `<tr><td colspan="8" class="text-center text-muted py-4">No matching records in Sended</td></tr>`;
+    }
+    if (disbursedCount === 0) {
+      disbursedBody.innerHTML = `<tr><td colspan="7" class="text-center text-muted py-4">No matching records in Disbursed</td></tr>`;
+    }
 
     document.getElementById('pendingCount').innerText = pendingCount;
     document.getElementById('sentCount').innerText = sentCount;
