@@ -16,28 +16,23 @@
       --peacock-dark: #004e59;
       --sky: #38bdf8;
     }
-
     * { font-family: 'Plus Jakarta Sans', sans-serif; }
-
     body {
       min-height: 100vh;
       background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 50%, #ccfbf1 100%);
       overflow-x: hidden;
     }
-
     .main-card {
       background: rgba(255, 255, 255, 0.95);
       border-radius: 22px;
       box-shadow: 0 20px 50px rgba(0, 109, 119, 0.14);
       overflow: hidden;
     }
-
     .hero-header {
       background: linear-gradient(135deg, #0284c7 0%, #006d77 60%, #004e59 100%);
       color: #fff;
       padding: 26px 32px;
     }
-
     .header-logo {
       width: 58px;
       height: 58px;
@@ -48,12 +43,10 @@
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
       flex-shrink: 0;
     }
-
     .accent-bar {
       height: 5px;
       background: linear-gradient(90deg, #38bdf8, #0ea5e9, #006d77, #14b8a6);
     }
-
     .nav-pills-modern {
       background: #e0f2fe;
       padding: 6px;
@@ -73,8 +66,6 @@
       background: #006d77;
       color: #fff;
     }
-
-    /* Search Box Styling */
     .search-box-wrap {
       position: relative;
       min-width: 270px;
@@ -84,7 +75,7 @@
     .search-input-modern {
       border-radius: 50px;
       border: 1.5px solid #bae6fd;
-      padding: 8px 38px 8px 38px;
+      padding: 8px 38px;
       font-size: 0.9rem;
       background: #f8fdff;
       color: #004e59;
@@ -114,10 +105,6 @@
       padding: 0 4px;
       cursor: pointer;
     }
-    .search-clear-btn:hover {
-      color: #0f172a;
-    }
-
     .table-modern {
       border-collapse: separate;
       border-spacing: 0 8px;
@@ -144,7 +131,6 @@
       padding: 12px 14px;
       vertical-align: middle;
     }
-
     .btn-peacock {
       background: linear-gradient(135deg, #0284c7, #006d77);
       border: none;
@@ -157,7 +143,6 @@
       background: linear-gradient(135deg, #0369a1, #004e59);
       color: #fff;
     }
-
     .student-pass-box {
       background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 100%);
       border: 2px solid #0284c7;
@@ -173,7 +158,6 @@
       border: 2px solid #bae6fd;
       box-shadow: 0 8px 20px rgba(0, 109, 119, 0.1);
     }
-
     @media print {
       body * { visibility: hidden; }
       #printablePass, #printablePass * { visibility: visible; }
@@ -232,7 +216,6 @@
           </li>
         </ul>
 
-        <!-- Search Bar + Bulk Email Action -->
         <div class="d-flex flex-wrap align-items-center gap-2">
           <div class="search-box-wrap">
             <i class="bi bi-search search-icon-left"></i>
@@ -251,7 +234,6 @@
       </div>
 
       <div class="tab-content">
-        <!-- 1. Not Sent Tab -->
         <div class="tab-pane fade show active" id="pendingPane">
           <div class="table-responsive">
             <table class="table table-modern mb-0">
@@ -274,7 +256,6 @@
           </div>
         </div>
 
-        <!-- 2. Sended Tab -->
         <div class="tab-pane fade" id="sentPane">
           <div class="table-responsive">
             <table class="table table-modern mb-0">
@@ -297,7 +278,6 @@
           </div>
         </div>
 
-        <!-- 3. Disbursed Tab -->
         <div class="tab-pane fade" id="disbursedPane">
           <div class="table-responsive">
             <table class="table table-modern mb-0">
@@ -331,15 +311,10 @@
       </div>
       <div class="accent-bar"></div>
       <div class="modal-body p-4">
-
         <div class="student-pass-box" id="printablePass">
           <img src="logo.jpg" alt="KMTWWFB Logo" style="width: 48px; height: 48px; border-radius: 50%; object-fit: cover; margin-bottom: 6px;">
-          <div class="text-uppercase fw-bold small mb-2" style="color: #006d77; letter-spacing: 1px;">
-            KMTWWFB IT CELL
-          </div>
-          <div class="qr-wrapper my-2">
-            <div id="qrcode"></div>
-          </div>
+          <div class="text-uppercase fw-bold small mb-2" style="color: #006d77; letter-spacing: 1px;">KMTWWFB IT CELL</div>
+          <div class="qr-wrapper my-2"><div id="qrcode"></div></div>
           <h4 class="fw-bold mt-3 mb-1" style="color: #004e59;" id="modalStudentName">Student Name</h4>
           <div class="fw-semibold" style="color: #0284c7;" id="modalCourse">Course</div>
         </div>
@@ -442,9 +417,7 @@
           }
         });
 
-        if (changed) {
-          renderTables();
-        }
+        if (changed) renderTables();
       })
       .catch(() => {});
   }
@@ -459,12 +432,7 @@
   }
 
   function getEmail(row) {
-    return (
-      getVal(row, "Email") ||
-      getVal(row, "E-mail") ||
-      getVal(row, "Mail") ||
-      ""
-    );
+    return getVal(row, "Email") || getVal(row, "E-mail") || getVal(row, "Mail") || "";
   }
 
   function getShortUrl(empCode) {
@@ -491,9 +459,7 @@
     sentBody.innerHTML = "";
     disbursedBody.innerHTML = "";
 
-    let pendingCount = 0;
-    let sentCount = 0;
-    let disbursedCount = 0;
+    let pendingCount = 0, sentCount = 0, disbursedCount = 0;
 
     studentsData.forEach((row, index) => {
       const name = getVal(row, "Student Name");
@@ -506,7 +472,6 @@
       const laptopStatusText = getVal(row, "Laptop Status") || "Disbursed";
       const checked = selectedIndices.has(index) ? "checked" : "";
 
-      // Filter by search query across Emp Code, Name, Course, Email, District
       if (searchQuery) {
         const haystack = `${empCode} ${name} ${course} ${email} ${district}`.toLowerCase();
         if (!haystack.includes(searchQuery)) return;
@@ -522,20 +487,14 @@
             <td class="small text-secondary">${district}</td>
             <td><span class="badge rounded-pill bg-success text-white px-3 py-2"><i class="bi bi-check-circle-fill me-1"></i>${laptopStatusText}</span></td>
             <td class="text-end">
-              <button class="btn-peacock btn-sm" onclick="generateQR(${index})">
-                <i class="bi bi-qr-code me-1"></i> View
-              </button>
+              <button class="btn-peacock btn-sm" onclick="generateQR(${index})"><i class="bi bi-qr-code me-1"></i> View</button>
             </td>
-          </tr>
-        `;
+          </tr>`;
         disbursedCount++;
       } else if (sent) {
         sentBody.innerHTML += `
           <tr>
-            <td>
-              <input type="checkbox" class="form-check-input row-check-sent"
-                     data-index="${index}" ${checked} onchange="toggleRowSelection(${index}, this.checked)">
-            </td>
+            <td><input type="checkbox" class="form-check-input row-check-sent" data-index="${index}" ${checked} onchange="toggleRowSelection(${index}, this.checked)"></td>
             <td><span class="badge bg-info bg-opacity-10 text-dark fw-semibold">${empCode}</span></td>
             <td class="fw-bold">${name}</td>
             <td class="small text-secondary">${course}</td>
@@ -544,24 +503,16 @@
             <td><span class="badge rounded-pill bg-primary bg-opacity-10 text-primary px-3 py-2">Sended</span></td>
             <td class="text-end">
               <div class="d-inline-flex gap-1">
-                <button class="btn btn-success btn-sm rounded-3 fw-semibold" onclick="markDisbursedByIndex(${index})">
-                  <i class="bi bi-check2-circle me-1"></i> Disbursed
-                </button>
-                <button class="btn-peacock btn-sm" onclick="generateQR(${index})">
-                  <i class="bi bi-qr-code me-1"></i> View
-                </button>
+                <button class="btn btn-success btn-sm rounded-3 fw-semibold" onclick="markDisbursedByIndex(${index})"><i class="bi bi-check2-circle me-1"></i> Disbursed</button>
+                <button class="btn-peacock btn-sm" onclick="generateQR(${index})"><i class="bi bi-qr-code me-1"></i> View</button>
               </div>
             </td>
-          </tr>
-        `;
+          </tr>`;
         sentCount++;
       } else {
         pendingBody.innerHTML += `
           <tr>
-            <td>
-              <input type="checkbox" class="form-check-input row-check-pending"
-                     data-index="${index}" ${checked} onchange="toggleRowSelection(${index}, this.checked)">
-            </td>
+            <td><input type="checkbox" class="form-check-input row-check-pending" data-index="${index}" ${checked} onchange="toggleRowSelection(${index}, this.checked)"></td>
             <td><span class="badge bg-info bg-opacity-10 text-dark fw-semibold">${empCode}</span></td>
             <td class="fw-bold">${name}</td>
             <td class="small text-secondary">${course}</td>
@@ -569,25 +520,16 @@
             <td class="small text-secondary">${district}</td>
             <td><span class="badge rounded-pill bg-warning bg-opacity-25 text-dark px-3 py-2">Not Sent</span></td>
             <td class="text-end">
-              <button class="btn-peacock btn-sm" onclick="generateQR(${index})">
-                <i class="bi bi-qr-code me-1"></i> Generate
-              </button>
+              <button class="btn-peacock btn-sm" onclick="generateQR(${index})"><i class="bi bi-qr-code me-1"></i> Generate</button>
             </td>
-          </tr>
-        `;
+          </tr>`;
         pendingCount++;
       }
     });
 
-    if (pendingCount === 0) {
-      pendingBody.innerHTML = `<tr><td colspan="8" class="text-center text-muted py-4">No matching records in Not Sent</td></tr>`;
-    }
-    if (sentCount === 0) {
-      sentBody.innerHTML = `<tr><td colspan="8" class="text-center text-muted py-4">No matching records in Sended</td></tr>`;
-    }
-    if (disbursedCount === 0) {
-      disbursedBody.innerHTML = `<tr><td colspan="7" class="text-center text-muted py-4">No matching records in Disbursed</td></tr>`;
-    }
+    if (pendingCount === 0) pendingBody.innerHTML = `<tr><td colspan="8" class="text-center text-muted py-4">No matching records in Not Sent</td></tr>`;
+    if (sentCount === 0) sentBody.innerHTML = `<tr><td colspan="8" class="text-center text-muted py-4">No matching records in Sended</td></tr>`;
+    if (disbursedCount === 0) disbursedBody.innerHTML = `<tr><td colspan="7" class="text-center text-muted py-4">No matching records in Disbursed</td></tr>`;
 
     document.getElementById('pendingCount').innerText = pendingCount;
     document.getElementById('sentCount').innerText = sentCount;
@@ -607,8 +549,7 @@
     document.getElementById('status').innerText = `${name} marked as Laptop Disbursed!`;
 
     if (STATUS_API_URL && STATUS_API_URL.startsWith("https://")) {
-      const url = `${STATUS_API_URL}?action=markDisbursed&empCode=${encodeURIComponent(empCode)}`;
-      fetch(url, { mode: "no-cors" });
+      fetch(`${STATUS_API_URL}?action=markDisbursed&empCode=${encodeURIComponent(empCode)}`, { mode: "no-cors" });
     }
   }
 
@@ -619,8 +560,7 @@
   }
 
   function toggleSelectAll(tab, isChecked) {
-    const checkboxes = document.querySelectorAll(`.row-check-${tab}`);
-    checkboxes.forEach(cb => {
+    document.querySelectorAll(`.row-check-${tab}`).forEach(cb => {
       cb.checked = isChecked;
       const idx = parseInt(cb.getAttribute('data-index'));
       if (isChecked) selectedIndices.add(idx);
@@ -670,23 +610,15 @@
   function sendSelectedEmails() {
     const indices = Array.from(selectedIndices);
     if (indices.length === 0) return;
-
     document.getElementById('status').innerText = `Sending ${indices.length} emails...`;
-
-    indices.forEach((idx, i) => {
-      setTimeout(() => {
-        sendMailRequest(studentsData[idx]);
-      }, i * 1000);
-    });
-
+    indices.forEach((idx, i) => setTimeout(() => sendMailRequest(studentsData[idx]), i * 1000));
     selectedIndices.clear();
     document.getElementById('selectAllPending').checked = false;
     document.getElementById('selectAllSent').checked = false;
   }
 
   function sendSingleEmail() {
-    if (currentIndex < 0) return;
-    sendMailRequest(studentsData[currentIndex]);
+    if (currentIndex >= 0) sendMailRequest(studentsData[currentIndex]);
   }
 
   function generateQR(index) {
@@ -710,9 +642,7 @@
     new QRCode(qrContainer, { text: shortUrl, width: 200, height: 200 });
 
     document.getElementById('previewBtn').href = projectorUrl;
-
-    const sent = isStudentSent(row);
-    document.getElementById('toggleSentBtn').innerText = sent ? "Mark as Not Sent" : "Mark as Sended";
+    document.getElementById('toggleSentBtn').innerText = isStudentSent(row) ? "Mark as Not Sent" : "Mark as Sended";
 
     qrModal.show();
   }
@@ -725,18 +655,14 @@
       renderTables();
       document.getElementById('toggleSentBtn').innerText = (newStatus === "Sended") ? "Mark as Not Sent" : "Mark as Sended";
     }
-
     if (STATUS_API_URL && STATUS_API_URL.startsWith("https://")) {
-      const url = `${STATUS_API_URL}?empCode=${encodeURIComponent(empCode)}&status=${encodeURIComponent(newStatus)}`;
-      fetch(url, { mode: "no-cors" });
+      fetch(`${STATUS_API_URL}?empCode=${encodeURIComponent(empCode)}&status=${encodeURIComponent(newStatus)}`, { mode: "no-cors" });
     }
   }
 
   function toggleSentStatus() {
     const row = studentsData.find(r => getVal(r, "Employee Code").toLowerCase() === currentEmpCode.toLowerCase());
-    if (!row) return;
-    const newStatus = isStudentSent(row) ? "Not Sent" : "Sended";
-    updateSheetStatus(currentEmpCode, newStatus);
+    if (row) updateSheetStatus(currentEmpCode, isStudentSent(row) ? "Not Sent" : "Sended");
   }
 
   function downloadQR() {

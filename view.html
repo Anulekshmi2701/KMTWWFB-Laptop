@@ -11,7 +11,6 @@
 
   <style>
     * { font-family: 'Plus Jakarta Sans', sans-serif; box-sizing: border-box; }
-
     html, body {
       width: 100%;
       height: 100%;
@@ -20,7 +19,6 @@
       padding: 0;
       overflow-x: hidden;
     }
-
     .projector-frame {
       position: relative;
       width: 100vw;
@@ -32,13 +30,11 @@
       display: flex;
       flex-direction: column;
     }
-
     @keyframes bgGradientMove {
       0%   { background-position: 0% 50%; }
       50%  { background-position: 100% 50%; }
       100% { background-position: 0% 50%; }
     }
-
     .curve-ring {
       position: absolute;
       border-radius: 50%;
@@ -54,7 +50,6 @@
       border-color: rgba(56, 189, 248, 0.06);
       animation: floatRing2 11s ease-in-out infinite alternate;
     }
-
     @keyframes floatRing1 {
       0%   { transform: translate(0, 0) scale(1); }
       100% { transform: translate(40px, 30px) scale(1.06); }
@@ -63,7 +58,6 @@
       0%   { transform: translate(0, 0) scale(1); }
       100% { transform: translate(-45px, -35px) scale(1.05); }
     }
-
     .particles {
       position: absolute;
       inset: 0;
@@ -83,14 +77,12 @@
     .particles span:nth-child(3) { width: 14px; height: 14px; left: 52%; animation-duration: 10s; animation-delay: 4s; }
     .particles span:nth-child(4) { width: 24px; height: 24px; left: 75%; animation-duration: 13s; animation-delay: 1s; background: rgba(56, 189, 248, 0.2); }
     .particles span:nth-child(5) { width: 18px; height: 18px; left: 90%; animation-duration: 12s; animation-delay: 3s; }
-
     @keyframes riseUp {
       0%   { transform: translateY(0) scale(0.8); opacity: 0; }
       20%  { opacity: 0.9; }
       80%  { opacity: 0.65; }
       100% { transform: translateY(-105vh) scale(1.25); opacity: 0; }
     }
-
     .top-nav {
       position: relative;
       z-index: 4;
@@ -116,7 +108,6 @@
       padding: 2px;
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
     }
-
     .nav-actions {
       display: flex;
       align-items: center;
@@ -151,7 +142,6 @@
       transform: translateY(-1px);
       box-shadow: 0 6px 20px rgba(250, 204, 21, 0.4);
     }
-
     .content-grid {
       position: relative;
       z-index: 3;
@@ -163,7 +153,6 @@
       padding: 24px 64px 48px;
       align-items: center;
     }
-
     .standby-stage {
       grid-column: span 2;
       display: flex;
@@ -175,12 +164,10 @@
       padding: 10px 20px 32px;
       animation: fadeScaleIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
-
     @keyframes fadeScaleIn {
       from { opacity: 0; transform: scale(0.93); }
       to   { opacity: 1; transform: scale(1); }
     }
-
     .logo-orbit-container {
       position: relative;
       width: 270px;
@@ -244,7 +231,6 @@
       0%, 100% { transform: translateY(0px); }
       50%      { transform: translateY(-10px); }
     }
-
     .board-heading {
       font-family: 'Montserrat', sans-serif;
       font-weight: 800;
@@ -301,7 +287,6 @@
       0%, 100% { opacity: 1; }
       50%      { opacity: 0.3; }
     }
-
     .profile-card {
       background: rgba(255, 255, 255, 0.97);
       border-radius: 30px;
@@ -310,7 +295,6 @@
       box-shadow: 0 24px 55px rgba(0, 0, 0, 0.35);
       animation: cardPopIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) both, cardFloat 5s ease-in-out 0.6s infinite;
     }
-
     @keyframes cardPopIn {
       from { opacity: 0; transform: scale(0.9) translateY(20px); }
       to   { opacity: 1; transform: scale(1) translateY(0); }
@@ -319,7 +303,6 @@
       0%, 100% { transform: translateY(0px); }
       50%      { transform: translateY(-6px); }
     }
-
     .photo-holder {
       width: 280px;
       height: 280px;
@@ -339,7 +322,6 @@
       background: #e0f2fe;
       border: 3px solid #fff;
     }
-
     .student-name {
       font-family: 'Montserrat', sans-serif;
       color: #070f2b;
@@ -355,7 +337,6 @@
       font-size: 1.4rem;
       margin-bottom: 18px;
     }
-
     .disbursed-badge {
       position: relative;
       overflow: hidden;
@@ -386,7 +367,6 @@
       60%  { left: 140%; }
       100% { left: 140%; }
     }
-
     .right-panel { color: #fff; }
     .hero-title {
       font-family: 'Montserrat', sans-serif;
@@ -404,7 +384,6 @@
       margin-bottom: 28px;
       animation: slideInRight 0.6s ease-out both;
     }
-
     .info-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -424,12 +403,10 @@
     .info-pill:nth-child(3) { animation-delay: 0.3s; }
     .info-pill:nth-child(4) { animation-delay: 0.4s; }
     .info-pill:nth-child(5) { animation-delay: 0.5s; }
-
     @keyframes slideInRight {
       from { opacity: 0; transform: translateX(28px); }
       to   { opacity: 1; transform: translateX(0); }
     }
-
     .info-pill.full-width { grid-column: span 2; }
     .info-label {
       font-size: 0.95rem;
@@ -446,7 +423,6 @@
       word-break: break-word;
       line-height: 1.25;
     }
-
     @media (max-width: 900px) {
       .top-nav { padding: 18px 20px 6px; flex-wrap: wrap; gap: 10px; }
       .content-grid { grid-template-columns: 1fr; padding: 18px 18px 28px; gap: 24px; }
@@ -472,7 +448,7 @@
   <div class="top-nav">
     <div class="brand-mark">
       <img src="logo.jpg" alt="KMTWWFB Logo" class="brand-logo-sm">
-      <span>KERALA MOTOR TRANSPORT WORKERS' WELFARE FUND BOARD<br><small style="font-weight:500; opacity:0.85; font-size:0.88rem;">IT Cell &bull; Laptop Distribution</small></span>
+      <span>KMTWWFB<br><small style="font-weight:500; opacity:0.85; font-size:0.88rem;">IT Cell &bull; Laptop Distribution</small></span>
     </div>
 
     <div class="nav-actions">
@@ -496,7 +472,7 @@
   const clearBtn = document.getElementById('clearBtn');
 
   let studentsData = [];
-  let currentScanTime = null; // null = not initialized yet, prevents old scan from overwriting manual ?id=
+  let currentScanTime = null;
   let disbursedTotalCount = 0;
   let isShowingStudent = false;
 
@@ -527,14 +503,15 @@
           <img src="logo.jpg" alt="KMTWWFB Logo" class="centerpiece-logo">
         </div>
 
-        <div class="ceremony-title">Kerala Motor Transport Workers' Welfare Fund Board</div>
-        <div class="board-heading">Laptop Distribution Ceremony 2024–25</div>
-
-       
+        <div class="board-heading">Kerala Motor Transport Workers' Welfare Fund Board</div>
+        <div class="ceremony-title">Laptop Distribution Ceremony 2024–25</div>
         <div class="ceremony-sub">Digital Beneficiary Verification &bull; IT Cell</div>
 
         <div class="live-stats-strip">
-         
+          <div class="stat-chip">
+            <span class="dot-live"></span>
+            <span>Ready for QR Verification</span>
+          </div>
           <div class="stat-chip">
             <i class="bi bi-laptop text-warning"></i>
             <span>Laptops Disbursed: <strong id="liveDisbursedStat" class="text-warning">${disbursedTotalCount}</strong></span>
@@ -641,14 +618,10 @@
       .then(res => res.json())
       .then(data => {
         if (!data || !data.ok) return;
-
-        // First poll: record existing server scan time without overriding manual ?id= or standby screen
         if (currentScanTime === null) {
           currentScanTime = data.time || "0";
           return;
         }
-
-        // Subsequent polls: only switch if a NEW scan occurred after page opened
         if (data.id && data.time && data.time !== currentScanTime) {
           currentScanTime = data.time;
           showStudentById(data.id);
@@ -691,9 +664,7 @@
       });
       studentsData = parsed.data;
 
-      if (urlEmpId) {
-        showStudentById(urlEmpId);
-      }
+      if (urlEmpId) showStudentById(urlEmpId);
 
       pollLatestScan();
       updateDisbursedCounter();

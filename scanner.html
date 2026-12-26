@@ -81,7 +81,6 @@
       </span>
     </div>
 
-    <!-- Scanned Student Result + Disburse Button -->
     <div id="resultCard" class="scanned-box d-none text-center">
       <div class="small text-uppercase fw-bold text-primary mb-1" id="resEmpCode">-</div>
       <h4 class="fw-bold mb-1" style="color: #004e59;" id="resName">Student Name</h4>
@@ -145,11 +144,8 @@
     activeScannedEmpCode = empCode;
 
     document.getElementById("scanStatus").innerText = `Scanned: ${empCode} (Sent to Projector)`;
-
-    // 1. Trigger Projector View (view.html)
     fetch(`${STATUS_API_URL}?action=setScan&empCode=${encodeURIComponent(empCode)}`, { mode: "no-cors" });
 
-    // 2. Show Student Card + Disburse Button on Phone
     const row = studentsData.find(r => getVal(r, "Employee Code").toLowerCase() === empCode.toLowerCase());
     document.getElementById("resEmpCode").innerText = empCode;
     document.getElementById("resName").innerText = row ? getVal(row, "Student Name") : empCode;
@@ -160,8 +156,7 @@
     document.getElementById("disburseActionArea").innerHTML = `
       <button id="disburseBtn" class="btn btn-success btn-lg w-100 rounded-pill fw-bold shadow-sm" onclick="confirmDisburse()">
         <i class="bi bi-check-circle-fill me-2"></i> Mark Laptop Disbursed
-      </button>
-    `;
+      </button>`;
     document.getElementById("resultCard").classList.remove("d-none");
   }
 
@@ -178,8 +173,7 @@
         document.getElementById("disburseActionArea").innerHTML = `
           <div class="alert alert-success rounded-pill fw-bold mb-0 py-2">
             <i class="bi bi-patch-check-fill me-1"></i> Laptop Disbursed!
-          </div>
-        `;
+          </div>`;
         document.getElementById("scanStatus").innerText = `${activeScannedEmpCode} marked Disbursed!`;
       });
   }
